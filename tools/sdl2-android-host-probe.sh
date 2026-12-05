@@ -66,7 +66,7 @@ manifest_text = manifest.read_text(encoding="utf-8")
 manifest_text = manifest_text.replace('android:name="SDLActivity"', 'android:name="org.libsdl.app.SDLActivity"', 1)
 manifest.write_text(manifest_text, encoding="utf-8")
 
-application_mk = path.parent.parent / "jni/Application.mk"
+application_mk = path.parent / "jni/Application.mk"
 application_text = application_mk.read_text(encoding="utf-8")
 application_text = application_text.replace("# APP_STL := c++_shared", "APP_STL := c++_shared", 1)
 application_text = application_text.replace("APP_PLATFORM=android-16", "APP_PLATFORM=android-29", 1)
