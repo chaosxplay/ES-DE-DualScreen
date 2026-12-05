@@ -103,14 +103,6 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/esde-candidate-artifacts/libtiff
 
-      - name: Download FreeImage candidate
-        uses: actions/download-artifact@v4
-        with:
-          name: freeimage-3.19.29-android-arm64-alternate-candidate
-          run-id: 47545816018
-          github-token: \${{ github.token }}
-          path: \${{ runner.temp }}/esde-candidate-artifacts/freeimage
-
       - name: Install NDK for ELF inspection
         shell: bash
         run: |
