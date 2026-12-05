@@ -2,6 +2,7 @@
 set -euo pipefail
 
 TAG="3.1.4.1"
+EXPECTED_COMMIT="9217719d3a58633923b096af4c1d50d304768a64"
 WORK_DIR="${RUNNER_TEMP:-/tmp}/esde-android-libjpeg-turbo"
 SOURCE_DIR="$WORK_DIR/source"
 BUILD_DIR="$WORK_DIR/build"
@@ -13,6 +14,10 @@ mkdir -p "$WORK_DIR"
 
 git clone --depth 1 --branch "$TAG" https://github.com/libjpeg-turbo/libjpeg-turbo.git "$SOURCE_DIR"
 ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
+if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+  echo "libjpeg-turbo source pin mismatch: expected $EXPECTED_COMMIT, got $ACTUAL_COMMIT" >&2
+  exit 1
+fi
 
 cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
   -G Ninja \
