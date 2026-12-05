@@ -281,3 +281,20 @@ The libtiff static library was successfully built for `arm64-v8a`:
 - Artifact: [libtiff-4.7.1-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47544553992/artifacts/15943465355), retained for 14 days.
 
 This is a TIFF codec candidate for later FreeImage integration. JPEG-compressed TIFF support is not enabled in this initial profile and must be considered when configuring the final image stack.
+
+## Combined arm64 ABI and shared-dependency audit
+
+The candidate libraries from the individual build workflows were downloaded into one temporary assembly and inspected with NDK `llvm-readelf` / `llvm-ar`:
+
+- Workflow: [Android candidate ABI audit run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47545339471)
+- Project commit: `74ff4b1b6d11371e349e423aeac3d470365890ed`
+- ABI: `arm64-v8a`
+- NDK: `25.2.9519653`
+- Result: **passed**
+- Inspected: 10 shared libraries and 9 static libraries.
+- Every ELF object in the static archives and every shared library reported machine `AArch64`.
+- Every shared-library `DT_NEEDED` entry resolved to either another bundled candidate or an Android system library.
+- The corrected SDL host set includes `libc++_shared.so`; no `libstdc++.so` dependency remains.
+- Audit report artifact: [android-arm64-candidate-abi-audit](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47545339471/artifacts/15942893249).
+
+This is a useful compatibility gate: the currently built native candidates agree on ABI and have a closed shared-library dependency set. It is **not** a link of the ES-DE CMake target, and it does not establish that the libraries' headers, compile definitions, symbol versions, or runtime behavior are compatible with ES-DE. The missing FFmpeg, FreeImage, gettext/libintl and final Poppler integration are also not covered.
