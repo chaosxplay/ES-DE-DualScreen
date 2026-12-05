@@ -344,3 +344,26 @@ The six shared libraries referenced by the ES-DE Android CMake branch were succe
 Artifact: [ffmpeg-8.1.1-android-arm64-alternate-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47546478710/artifacts/15943791824), retained for 14 days.
 
 **Version caveat:** the ES-DE 3.5.0 release notes mention FFmpeg 8.1.1 for desktop platforms but do not explicitly state the Android FFmpeg version. This is therefore an alternate Android candidate, not a verified reproduction of the official Android binary. It still needs to be linked to ES-DE and tested with actual video metadata playback, audio resampling, filters, and hardware decoding expectations.
+
+## GNU gettext 1.0 and libiconv 1.19 Android candidate
+
+The GNU gettext runtime and its iconv dependency were successfully cross-compiled for `arm64-v8a`:
+
+- Workflow: [gettext/libiconv candidate run #1](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47547033543)
+- GNU gettext source: `gettext-1.0.tar.xz`; SHA-256 `71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7`
+- GNU libiconv source: `libiconv-1.19.tar.gz`; SHA-256 `88dd96a8c0464eca144fc791ae60cd31cd8ee78321e67397e25fc095c4a19aa6`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `25.2.9519653`
+- Outputs: `libintl.so`, `libiconv.so`, and `libcharset.so`
+- ELF validation: all outputs are AArch64 and all shared dependencies resolve within the candidate set or Android system libraries.
+
+| Output | SHA-256 |
+|---|---|
+| `libintl.so` | `0eee6ddb5b3e084074c87d79cd2baee50c6656ea48252b2d1d27e661747bf34a` |
+| `libiconv.so` | `b885113f12b6f56b0e37469dbae0c463a5ca18bebbe04fe88dee7e70a1e046ff` |
+| `libcharset.so` | `bf492e2481fec52fa780e00651b17726a30bcf71450cd8f1cd6111d6beb11209` |
+
+The artifact includes the full `gettext-runtime/intl` source/header directory, including `COPYING.LIB`, plus libiconv headers and license files: [gettext-1.0-libiconv-1.19-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47547033543/artifacts/15944056493), retained for 14 days.
+
+This matches the version labels in the ES-DE 3.5.0 Android dependency inventory. The candidate still needs to be placed at the expected include path, linked into ES-DE, and tested with locale loading and translated strings.
