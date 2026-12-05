@@ -25,7 +25,7 @@ The Android branch of the source CMake configuration directly links the followin
 | `libcrypto.so` | OpenSSL 4.0.1 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libfreeimage.so` | No FreeImage version stated | Version unresolved |
 | `libfreetype.so` | FreeType 2.14.3 | Built for arm64-v8a; candidate pending ES-DE integration |
-| `libgit2.so` | libgit2 1.9.4 | Candidate pinned |
+| `libgit2.so` | libgit2 1.9.4 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libharfbuzz.so` | HarfBuzz 14.2.1 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libicudata.a` | ICU 78.3 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libicui18n.a` | ICU 78.3 | Built for arm64-v8a; candidate pending ES-DE integration |
@@ -211,3 +211,17 @@ Both shared libraries were successfully built together for `arm64-v8a` in GitHub
 Artifact: [openssl-4.0.1-curl-8.20.0-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47542766882/artifacts/15942620587), retained for 14 days.
 
 The build proves that these source versions can be cross-compiled and linked together. It does not yet verify ES-DE's runtime TLS trust-store configuration on Android, nor does it link these candidates into the ES-DE native target.
+
+### libgit2 1.9.4 added to the OpenSSL/curl build
+
+The dependency workflow was extended to build libgit2 1.9.4 against the same OpenSSL 4.0.1 candidate. The pinned run succeeded:
+
+- Workflow: [OpenSSL/curl/libgit2 candidate run #5](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47543456358)
+- libgit2 tag: `v1.9.4`
+- libgit2 source commit: `f7164261c9bc0a7e0ebf767c584e5192810a8b24`
+- Configuration: shared library, HTTPS via OpenSSL, builtin HTTP parser and regex, bundled zlib; SSH disabled
+- `libgit2.so` SHA-256: `be0fff69c2a026ec761f59e0bd90a2abf43c318f9e53c3dd3bbac8be11421ff0`
+- Companion OpenSSL/curl outputs are also present in the artifact; the exact hashes are listed in the preceding section.
+- Artifact: [openssl-4.0.1-curl-8.20.0-libgit2-1.9.4-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47543456358/artifacts/15943005588), retained for 14 days.
+
+The build log confirms libgit2 found OpenSSL 4.0.1 and linked `libgit2.so`. This candidate still needs to be linked into the ES-DE target and tested with the frontend's theme/update functionality.
