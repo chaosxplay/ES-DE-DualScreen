@@ -47,3 +47,18 @@ Every build should record:
 ## Local builds
 
 A local build may be useful for maintainers, but it is not a project requirement. The supported contributor path is intended to be GitHub-based.
+
+## SDL2 host probe
+
+A separate, manually triggered workflow named **SDL2 Android Host Probe** is being used to validate the pinned SDL 2.30.7 Android Java/JNI host with a minimal native `SDL_main` library.
+
+- Workflow: [SDL2 Android Host Probe](../.github/workflows/sdl2-android-host-probe.yml)
+- Runner: standard `ubuntu-latest`
+- JDK: 17
+- Android platform/build tools: API 34 / Build Tools 34.0.0
+- Android NDK: 25.2.9519653
+- SDL: `release-2.30.7`, commit `9519b9916cd29a14587af0507292f2bd31dd5752`
+- ABI: `arm64-v8a`
+- Output: a short-retention probe APK and SHA-256 checksum
+
+This is a host/toolchain smoke test only. It does not compile ES-DE, does not include Companion, and must not be described as a working ES-DE Dual Screen APK. The first run must be inspected and any failure fixed before the probe is considered validated.
