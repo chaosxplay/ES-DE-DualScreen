@@ -23,6 +23,9 @@
 | ES-DE frontend | 3.5.0 |
 | ES-DE tag | `v3.5.0` |
 | ES-DE commit | `50e4b600ae533d772bae3ff880d11a09b05dbe84` |
+| SDL for ES-DE 3.5.0 Android | 2.30.7 |
+| SDL tag | `release-2.30.7` |
+| SDL commit | `9519b9916cd29a14587af0507292f2bd31dd5752` |
 | ES-DE Companion | 1.1.2 |
 | Companion localization project | `chaosxplay/ES-DE-Companion-Chinese` |
 | Companion source baseline used by localization project | `8789c5723e6aa553841f5f0f67840e1c03eff472` |
@@ -32,7 +35,9 @@ These are project starting points, not a claim that the components have already 
 
 ## Current status
 
-This repository is at its initial planning stage. The ES-DE 3.5.0 source archive has been inspected, but the Android-specific source/dependency set required by its Android CMake path is incomplete in that archive. No integrated Android project or installable APK has been produced yet.
+The ES-DE 3.5.0 source archive has been inspected. The Android-specific source/dependency set required by its Android CMake path is incomplete in that archive. The matching SDL baseline has now been identified as SDL 2.30.7, and a cloud workflow has been added to smoke-test the official SDL Android host template and produce a small probe APK.
+
+**The SDL host probe has not yet been confirmed successful. It is not an ES-DE build, and no integrated ES-DE APK has been produced.** The missing ES-DE Android platform files and third-party native dependencies remain the main blockers.
 
 Work will proceed in verifiable stages:
 
@@ -70,6 +75,7 @@ The primary validation device is the AYN Thor dual-screen Android handheld. The 
 - [Android port and source-gap notes](docs/ANDROID-PORT.md)
 - [Missing Android platform API inventory](docs/ANDROID-PLATFORM-API.md)
 - [Reproducible Android archive audit](docs/ANDROID-ARCHIVE-AUDIT.md)
+- [SDL2 Android host investigation](docs/SDL-ANDROID-HOST.md)
 - [Companion integration analysis](docs/COMPANION-INTEGRATION.md)
 - [Native touch investigation](docs/TOUCH-INPUT.md)
 - [Build strategy](docs/BUILD.md)
