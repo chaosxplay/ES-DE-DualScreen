@@ -264,3 +264,20 @@ Both libraries were successfully built as static libraries for `arm64-v8a`:
 Artifact: [libpng-1.6.58-openjpeg-2.5.4-android-arm64-candidates](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47544280070/artifacts/15942901588), retained for 14 days.
 
 These are static dependency candidates for later FreeImage/Poppler builds. They have not yet been linked into either library.
+
+## libtiff 4.7.1 Android candidate build
+
+The libtiff static library was successfully built for `arm64-v8a`:
+
+- Workflow: [libtiff candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47544553992)
+- Source tag: `v4.7.1`
+- Source commit: `5fe20d0e9aba49a6a350ed533459d1505203838f`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `25.2.9519653`
+- CMake: `3.22.1`
+- Build profile: Release static library; Android NDK zlib enabled; JPEG, LZMA, WebP, Zstandard and JBIG disabled; tools/tests/contrib/docs disabled
+- `libtiff.a` SHA-256: `e8f9c540a5b7776c22b12e4d0f9d09b51d077d3a98b503ebbdd9784d90b4c877`
+- Artifact: [libtiff-4.7.1-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47544553992/artifacts/15943465355), retained for 14 days.
+
+This is a TIFF codec candidate for later FreeImage integration. JPEG-compressed TIFF support is not enabled in this initial profile and must be considered when configuring the final image stack.
