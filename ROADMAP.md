@@ -30,6 +30,7 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 - [x] Build OpenSSL 4.0.1 and curl 8.20.0 as arm64-v8a shared-library candidates.
 - [x] Build libgit2 1.9.4 against OpenSSL 4.0.1 for arm64-v8a.
 - [x] Build libjpeg-turbo 3.1.4.1 as an arm64-v8a shared-library candidate.
+- [x] Build libpng 1.6.58 and OpenJPEG 2.5.4 as arm64-v8a static-library candidates.
 - [ ] Determine which inputs can be built from public source and which may be obtained as redistributable binaries.
 - [ ] Create the pinned full-application GitHub Actions toolchain workflow.
 - [ ] Produce a reproducible native build of the unmodified ES-DE core for Android.
