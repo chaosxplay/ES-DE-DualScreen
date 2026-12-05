@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build OpenSSL 4.0.1 and curl 8.20.0 for arm64-v8a
+    name: Build OpenSSL 4.0.1, curl 8.20.0, and libgit2 1.9.4 for arm64-v8a
     runs-on: ubuntu-latest
     steps:
       - name: Check out project
@@ -48,7 +48,7 @@ jobs:
       - name: Upload libraries, headers, and licenses
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: openssl-4.0.1-curl-8.20.0-android-arm64-candidate
+          name: openssl-4.0.1-curl-8.20.0-libgit2-1.9.4-android-arm64-candidate
           path: dependency-output-openssl-curl/*
           if-no-files-found: error
           retention-days: 14
