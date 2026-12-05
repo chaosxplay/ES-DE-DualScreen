@@ -1,0 +1,54 @@
+name: Build OpenSSL and curl Android Candidates
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-openssl-curl.yml"
+      - "tools/build-esde-android-openssl-curl.sh"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-openssl-curl-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build OpenSSL 4.0.1 and curl 8.20.0 for arm64-v8a
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install Android SDK, NDK, and CMake
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$SDK_ROOT" ]]; then
+            echo "Android SDK is not preinstalled on this runner." >&2
+            exit 1
+          fi
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Could not find Android sdkmanager." >&2
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "ndk;25.2.9519653" "cmake;3.22.1"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/25.2.9519653" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmake/3.22.1/bin" >> "$GITHUB_PATH"
+
+      - name: Build OpenSSL and curl candidates
+        run: bash tools/build-esde-android-openssl-curl.sh
+
+      - name: Upload libraries, headers, and licenses
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: openssl-4.0.1-curl-8.20.0-android-arm64-candidate
+          path: dependency-output-openssl-curl/*
+          if-no-files-found: error
+          retention-days: 14
