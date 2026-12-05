@@ -7,32 +7,81 @@
 - Companion: 1.1.2
 - Companion localization source baseline: `8789c5723e6aa553841f5f0f67840e1c03eff472`
 
-The ES-DE source archive supplied for this project is the basis for the initial inspection. The archive is not assumed to be a complete Android release source bundle.
+The supplied ES-DE archive was inspected directly (6,130 ZIP entries; approximately 81.7 MB). It is a public source snapshot, not a complete Android application build bundle.
 
-## Observed gaps in the inspected archive
+## Verified archive findings
 
-The archive inspection found that the following Android-related paths were not present in the supplied source archive, while the Android CMake configuration references Android-specific inputs:
+### Android application project is absent
 
-- `android/` and the expected Android library/dependency directory.
-- Android-specific SDL integration paths under `external/`.
-- `es-core/src/InputOverlay.cpp` and `es-core/src/InputOverlay.h`.
-- `es-core/src/utils/PlatformUtilAndroid.cpp` and `es-core/src/utils/PlatformUtilAndroid.h`.
+The archive contains no Android `AndroidManifest.xml`, Gradle build files, Gradle wrapper, Java sources, or Kotlin sources. The root `android/` directory is absent. Therefore, this archive alone does not contain the Android application/Activity host needed to package and launch ES-DE as an APK.
 
-The exact dependency list and every referenced path must be re-verified against the checked-in archive and CMake files before writing build scripts. This note is an inventory starting point, not a complete forensic report.
+This finding describes the contents of the supplied archive; it does not establish whether any omitted upstream files are proprietary, available elsewhere, or subject to separate redistribution terms.
+
+### Android-only ES-DE source files are absent
+
+The root `.gitignore` explicitly ignores:
+
+- `/android`
+- `es-core/src/InputOverlay.*`
+- `es-core/src/utils/PlatformUtilAndroid.*`
+
+The ZIP contains none of these ignored paths. However, `es-core/CMakeLists.txt` adds the following files when `ANDROID` is enabled:
+
+- `es-core/src/InputOverlay.h`
+- `es-core/src/InputOverlay.cpp`
+- `es-core/src/utils/PlatformUtilAndroid.h`
+- `es-core/src/utils/PlatformUtilAndroid.cpp`
+
+These are direct build blockers for the Android branch until their authorized source or compatible replacements are supplied.
+
+### Android native dependency inputs are absent
+
+The Android branch of the root `CMakeLists.txt` references headers under these paths:
+
+- `external/curl/include`
+- `external/ffmpeg-kit/src/ffmpeg`
+- `external/freeimage/FreeImage/Source`
+- `external/freetype/include`
+- `external/gettext/gettext-runtime/intl`
+- `external/harfbuzz/src`
+- `external/icu/icu4c/source/common`
+- `external/libgit2/include`
+- `external/pugixml/src`
+- `external/SDL_Android`
+
+None of these directories are present in the supplied ZIP. The ZIP's `external/` directory contains only the top-level external build file and the included public subprojects such as CImg, GLM, LunaSVG, RapidJSON, rlottie, and utfcpp.
+
+The Android link configuration also references per-ABI libraries under `android/libs/${ANDROID_CPU_ARCH}/`, including FFmpeg, curl, crypto/SSL, FreeImage, FreeType, libgit2, HarfBuzz, ICU, gettext, JPEG, Poppler, pugixml, and SDL2. No `android/libs/<ABI>/` files are present.
+
+In addition, CMake expects `android_${ANDROID_ABI}/liblunasvg.a` and `android_${ANDROID_ABI}/librlottie.a`; these generated per-ABI directories are also absent from the archive.
+
+### Package identifier needs a project-specific patch
+
+The Android CMake branch defines:
+
+```cmake
+ANDROID_APPLICATION_ID="org.es_de.frontend"
+```
+
+The planned standalone application ID for this project is `org.es_de.frontend.ds`. The build must override or patch this definition consistently with the Android manifest, Gradle namespace/applicationId, providers, and any package-sensitive integration code. It must not overwrite the official ES-DE installation.
 
 ## Functional implications
 
-### CMake and native linking
+### Android host and APK assembly
 
-Missing Android dependency artifacts prevent the existing Android CMake configuration from being assumed buildable as-is. The required libraries, versions, ABI filters, compiler flags, and source/binary provenance must be inventoried. No dependency should be downloaded or redistributed until its license and provenance are checked.
+A custom Android host/project is required if no separately authorized Android project source is obtained. It must own the manifest, Activities, application lifecycle, JNI entry points, permissions, storage access, and APK assembly. The C++ CMake project by itself is not an APK project.
+
+### Native linking
+
+The Android CMake configuration cannot be built from this ZIP alone. The complete native dependency graph, exact versions, ABI support, compiler flags, and source/binary provenance must be inventoried. Each dependency must be built from authorized source or obtained as a redistributable artifact after license review.
 
 ### Android platform functions
 
-The missing Android platform utility implementation means Android-specific calls required by the frontend need a compatible implementation or a legitimately available source counterpart. The interface declarations and call sites must be inspected before implementing replacements.
+The missing Android platform utility implementation means Android-specific calls required by the frontend need an authorized source counterpart or a compatible implementation based on inspected declarations and call sites.
 
 ### Virtual input overlay
 
-The Android developer documentation describes a virtual touch input overlay. The missing overlay source files therefore need to be restored from an authorized source or reimplemented against the inspected input interfaces if the feature is to be retained.
+The Android developer documentation (section “Touch input overlay”) says the virtual overlay is enabled by default and provides virtual buttons over the ES-DE interface. The corresponding `InputOverlay` source files are absent from the archive and are included by the Android CMake branch, so this functionality must be restored from an authorized source or reimplemented against the inspected input interfaces.
 
 This virtual overlay is distinct from native touch interaction. The user's AYN Thor test confirmed that the stock ES-DE Android build accepts the virtual input overlay but does not directly operate game lists, menu items, or on-screen UI content by tapping. This project plans to retain the overlay and add native touch interaction.
 
@@ -46,9 +95,9 @@ This virtual overlay is distinct from native touch interaction. The user's AYN T
 
 ## Required next investigation
 
-1. Parse the Android branches of the root and `es-core` CMake files.
-2. Produce a complete list of referenced files, libraries, imported targets, and generated artifacts.
-3. Compare that list against the supplied archive's actual contents.
-4. Inspect the public Companion pinned commit's Gradle configuration, manifest, providers, services, and package assumptions.
-5. Choose reproducible source-build or redistributable dependency paths.
-6. Only then define the first real Android CI workflow.
+1. Identify the authorized origin and exact versions for the missing Android host and Android-only C++ files, if publicly available.
+2. Parse all Android CMake targets and generate a complete file/library dependency manifest.
+3. Decide which native dependencies can be built from source in CI and which redistributable artifacts are required.
+4. Inspect the pinned public Companion source's Gradle configuration, manifest, providers, services, and package assumptions.
+5. Design the new Android host and JNI boundary around the actual ES-DE entry points.
+6. Only after the above, add the first real Android CI workflow.
