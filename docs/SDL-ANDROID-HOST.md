@@ -72,6 +72,20 @@ The probe verifies only that:
 
 A passing probe reduces host/toolchain uncertainty but does not mean ES-DE has compiled or launched.
 
+### First successful cloud probe
+
+The first successful run was GitHub Actions run **#5** (run ID `47539651791`) on 2026-12-05, using project commit `88f4cb6b7da7f7ce4248fcaafbe9a2000f140521`.
+
+Verified from the build log:
+
+- Gradle build completed successfully with JDK 17, Android API 34, Build Tools 34.0.0, and NDK 25.2.9519653.
+- APK package ID: `org.es_de.frontend.ds`.
+- APK contains `lib/arm64-v8a/libSDL2.so` and `lib/arm64-v8a/libmain.so`.
+- SHA-256 of the generated probe APK: `f48fc081063a87d31bb687d65dd6a7e260d71869623301bcfd888ef7a3a010e5`.
+- GitHub artifact ID: `15941236457`; artifact name: `sdl2-android-host-probe`; expires after 7 days.
+
+This probe uses SDL's ndk-build template. It validates the Java/JNI host and shared-library packaging, but **does not validate ES-DE's existing CMake `MODULE` target**, does not build ES-DE, and has not been installed or tested on the AYN Thor.
+
 ## Remaining blockers before a real ES-DE APK
 
 1. Recover or independently implement the missing Android-only ES-DE source files, including `PlatformUtilAndroid.*` and `InputOverlay.*`.
