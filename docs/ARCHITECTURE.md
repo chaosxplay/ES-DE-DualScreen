@@ -60,7 +60,7 @@ Android may restrict launching activities onto secondary displays or background 
 
 ### Native touch input
 
-Native touch interaction is an ES-DE UI feature, not just a controller overlay. The input layer should support pointer coordinates, hit testing, tap, scroll/drag, and long-press. It must distinguish a drag from a tap and avoid accidental game activation.
+Native touch interaction is an ES-DE UI feature, not just a controller overlay. The current Android event path routes SDL finger events to the virtual input overlay; direct UI hit testing needs a new pointer event path in the GUI component hierarchy. See [Native touch investigation](TOUCH-INPUT.md). The input layer should support pointer coordinates, hit testing, tap, scroll/drag, and long-press. It must distinguish a drag from a tap and avoid accidental game activation.
 
 Planned defaults:
 
