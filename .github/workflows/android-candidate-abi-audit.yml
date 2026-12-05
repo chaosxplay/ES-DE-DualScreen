@@ -1,0 +1,125 @@
+name: Audit Android Candidate Library ABI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-candidate-abi-audit.yml"
+      - "tools/audit-android-candidate-libraries.sh"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: android-candidate-abi-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Verify arm64-v8a candidate libraries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download SDL2 host probe
+        uses: actions/download-artifact@v4
+        with:
+          name: sdl2-android-host-probe
+          run-id: 47539651791
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/sdl-host
+
+      - name: Download in-tree dependencies
+        uses: actions/download-artifact@v4
+        with:
+          name: esde-android-in-tree-deps-arm64-v8a
+          run-id: 47540056623
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/in-tree
+
+      - name: Download pugixml candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: pugixml-1.15-android-arm64-candidate
+          run-id: 47540558591
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/pugixml
+
+      - name: Download FreeType candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: freetype-2.14.3-android-arm64-candidate
+          run-id: 47540812288
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/freetype
+
+      - name: Download HarfBuzz candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: harfbuzz-14.2.1-android-arm64-candidate
+          run-id: 47541088387
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/harfbuzz
+
+      - name: Download ICU candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: icu-78.3-android-arm64-candidate
+          run-id: 47541788977
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/icu
+
+      - name: Download OpenSSL, curl and libgit2 candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: openssl-4.0.1-curl-8.20.0-libgit2-1.9.4-android-arm64-candidate
+          run-id: 47543456358
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/openssl-curl-libgit2
+
+      - name: Download libjpeg-turbo candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: libjpeg-turbo-3.1.4.1-android-arm64-candidate
+          run-id: 47543910516
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/libjpeg
+
+      - name: Download libpng and OpenJPEG candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: libpng-1.6.58-openjpeg-2.5.4-android-arm64-candidates
+          run-id: 47544280070
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/png-openjpeg
+
+      - name: Download libtiff candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: libtiff-4.7.1-android-arm64-candidate
+          run-id: 47544553992
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/libtiff
+
+      - name: Install NDK for ELF inspection
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "ndk;25.2.9519653"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/25.2.9519653" >> "$GITHUB_ENV"
+
+      - name: Audit ELF architecture and shared dependencies
+        run: bash tools/audit-android-candidate-libraries.sh
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: android-arm64-candidate-abi-audit
+          path: android-abi-audit/*
+          if-no-files-found: error
+          retention-days: 14
