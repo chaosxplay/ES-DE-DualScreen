@@ -49,6 +49,8 @@ Work will proceed in verifiable stages:
 6. Add native touch UI interaction while preserving the virtual input overlay.
 7. Build, test, and publish APK artifacts only after the workflow genuinely builds the application.
 
+Probe artifact: [SDL2 Android Host Probe run #5](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47539651791) (temporary artifact retention).
+
 ## Build policy
 
 - Development and source changes are managed in GitHub.
