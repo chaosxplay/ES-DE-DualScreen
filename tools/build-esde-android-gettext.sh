@@ -73,8 +73,23 @@ if [[ -f "$ICONV_PREFIX/lib/libcharset.so" ]]; then
 fi
 cp -a "$GETTEXT_SOURCE/gettext-runtime/intl/." "$OUT/include/intl/"
 cp -a "$ICONV_PREFIX/include/." "$OUT/include/iconv/"
-cp "$GETTEXT_SOURCE/COPYING" "$OUT/COPYING-gettext"
+cp "$GETTEXT_SOURCE/COPYING" "$OUT/COPYING-gettext-package"
 cp "$ICONV_SOURCE/COPYING.LIB" "$OUT/COPYING-libiconv"
+LIBINTL_LICENSE=""
+for candidate in \
+  "$GETTEXT_SOURCE/gettext-runtime/intl/COPYING.LIB" \
+  "$GETTEXT_SOURCE/gettext-runtime/COPYING.LIB" \
+  "$GETTEXT_SOURCE/COPYING.LIB"; do
+  if [[ -f "$candidate" ]]; then
+    cp "$candidate" "$OUT/COPYING-libintl-LGPL"
+    LIBINTL_LICENSE="$candidate"
+    break
+  fi
+done
+if [[ -z "$LIBINTL_LICENSE" ]]; then
+  echo "Could not locate the LGPL license for the libintl runtime." >&2
+  exit 1
+fi
 
 cat > "$OUT/build-manifest.txt" <<EOF
 Dependencies: GNU gettext runtime and GNU libiconv
