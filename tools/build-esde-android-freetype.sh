@@ -2,6 +2,7 @@
 set -euo pipefail
 
 TAG="VER-2-14-3"
+EXPECTED_COMMIT="0a0221a1347e2f1e07c395263540026e9a0aa7c7"
 WORK_DIR="${RUNNER_TEMP:-/tmp}/esde-android-freetype"
 SOURCE_DIR="$WORK_DIR/source"
 BUILD_DIR="$WORK_DIR/build"
@@ -11,6 +12,11 @@ rm -rf "$WORK_DIR"
 mkdir -p "$WORK_DIR"
 
 git clone --depth 1 --branch "$TAG" https://github.com/freetype/freetype.git "$SOURCE_DIR"
+ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
+if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+  echo "FreeType source pin mismatch: expected $EXPECTED_COMMIT, got $ACTUAL_COMMIT" >&2
+  exit 1
+fi
 
 cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
   -G Ninja \
@@ -40,7 +46,6 @@ cp "$BUILD_DIR/include/freetype/config/ftconfig.h" "$OUT/include/freetype/config
 cp "$BUILD_DIR/include/freetype/config/ftoption.h" "$OUT/include/freetype/config/"
 cp "$SOURCE_DIR/LICENSE.TXT" "$OUT/LICENSE.TXT"
 
-ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
 cat > "$OUT/build-manifest.txt" <<EOF
 Dependency: FreeType
 Version: 2.14.3
