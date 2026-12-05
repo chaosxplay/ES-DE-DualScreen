@@ -2,6 +2,7 @@
 set -euo pipefail
 
 TAG="release-78.3"
+EXPECTED_COMMIT="21d1eb0f306e1141c10931e914dfc038c06121da"
 WORK_DIR="${RUNNER_TEMP:-/tmp}/esde-android-icu"
 SOURCE_DIR="$WORK_DIR/source"
 HOST_BUILD="$WORK_DIR/host-build"
@@ -15,6 +16,11 @@ rm -rf "$WORK_DIR"
 mkdir -p "$WORK_DIR"
 
 git clone --depth 1 --branch "$TAG" https://github.com/unicode-org/icu.git "$SOURCE_DIR"
+ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
+if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+  echo "ICU source pin mismatch: expected $EXPECTED_COMMIT, got $ACTUAL_COMMIT" >&2
+  exit 1
+fi
 
 # Build native ICU host tools first; cross-compilation uses these tools to generate ICU data.
 mkdir -p "$HOST_BUILD"
@@ -62,7 +68,6 @@ cp "$PREFIX/lib/libicudata.a" "$PREFIX/lib/libicui18n.a" "$PREFIX/lib/libicuuc.a
 cp -a "$PREFIX/include/." "$OUT/include/"
 cp "$SOURCE_DIR/icu4c/LICENSE" "$OUT/LICENSE"
 
-ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
 cat > "$OUT/build-manifest.txt" <<EOF
 Dependency: ICU4C
 Version: 78.3
