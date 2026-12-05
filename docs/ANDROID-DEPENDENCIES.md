@@ -27,9 +27,9 @@ The Android branch of the source CMake configuration directly links the followin
 | `libfreetype.so` | FreeType 2.14.3 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libgit2.so` | libgit2 1.9.4 | Candidate pinned |
 | `libharfbuzz.so` | HarfBuzz 14.2.1 | Built for arm64-v8a; candidate pending ES-DE integration |
-| `libicudata.a` | ICU 78.3 | Candidate pinned |
-| `libicui18n.a` | ICU 78.3 | Candidate pinned |
-| `libicuuc.a` | ICU 78.3 | Candidate pinned |
+| `libicudata.a` | ICU 78.3 | Built for arm64-v8a; candidate pending ES-DE integration |
+| `libicui18n.a` | ICU 78.3 | Built for arm64-v8a; candidate pending ES-DE integration |
+| `libicuuc.a` | ICU 78.3 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libintl.so` | gettext/libintl 1.0 | Candidate pinned |
 | `libjpeg.so` | libjpeg-turbo 3.1.4.1 | Candidate pinned |
 | `libpoppler.so` | Poppler 26.06.0 | Candidate pinned |
@@ -167,3 +167,22 @@ HarfBuzz 14.2.1 was successfully built as a shared library for `arm64-v8a` in Gi
 - Artifact: [harfbuzz-14.2.1-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541088387/artifacts/15942025006), retained for 14 days.
 
 ES-DE 3.5.0's `Font.cpp` uses HarfBuzz's core blob/face/font/buffer/shaping APIs and separately uses FreeType for glyph rasterization; no `hb-ft` bridge call was found in the inspected source. The candidate was therefore built without the HarfBuzz-FreeType integration. This still requires an end-to-end font and multilingual shaping test with the final ES-DE target.
+
+## ICU 78.3 Android candidate build
+
+ICU 78.3 was successfully cross-compiled for `arm64-v8a` in GitHub Actions. The workflow first built native Linux ICU tools, then used those tools to generate data while compiling the Android target with the NDK.
+
+- Workflow: [ICU candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541788977)
+- Source tag: `release-78.3`
+- Source commit: `21d1eb0f306e1141c10931e914dfc038c06121da`
+- ABI: `arm64-v8a`
+- Android API: 29
+- NDK: 25.2.9519653
+- Build type: Release static libraries, static ICU data packaging
+- Outputs:
+  - `libicudata.a` — SHA-256 `4ddaafcb4b74af2e24a4335a3ea5d5ff2317ecc092513245cc381e7530ec7eb3`
+  - `libicui18n.a` — SHA-256 `9b06480ff198a0817bf217464c6606d5846cf942672a494a9b004b83b6a545aa`
+  - `libicuuc.a` — SHA-256 `68d753b54b2042250ea9c9065defc8663adf8fb4ea3ef7543fd5c7374414fac9`
+- Artifact: [icu-78.3-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541788977/artifacts/15940954935), retained for 14 days.
+
+The candidate includes ICU headers and the static data library. It has not yet been linked into ES-DE or exercised with ES-DE's locale/font initialization path.
