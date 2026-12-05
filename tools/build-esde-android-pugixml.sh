@@ -19,7 +19,7 @@ cat > "$PROBE_DIR/CMakeLists.txt" <<EOF
 cmake_minimum_required(VERSION 3.15)
 project(ESDEPugixmlAndroid LANGUAGES CXX)
 add_subdirectory("$SOURCE_DIR" pugixml)
-set_target_properties(pugixml PROPERTIES
+set_target_properties(pugixml-static PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY "${PROBE_DIR}/android_$ABI")
 EOF
 
@@ -34,7 +34,7 @@ cmake -S "$PROBE_DIR" -B "$BUILD_DIR" \
   -DPUGIXML_BUILD_TESTS=OFF \
   -DPUGIXML_INSTALL=OFF
 
-cmake --build "$BUILD_DIR" --target pugixml --parallel 2
+cmake --build "$BUILD_DIR" --target pugixml-static --parallel 2
 
 LIB="$PROBE_DIR/android_$ABI/libpugixml.a"
 test -s "$LIB"
