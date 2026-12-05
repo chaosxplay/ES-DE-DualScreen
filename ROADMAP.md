@@ -20,7 +20,8 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 - [x] Document SDLActivity loading order, native entry point, template build versions, and the ES-DE target packaging question.
 - [x] Add a manually triggered GitHub Actions SDL2 Android host probe workflow.
 - [ ] Run the SDL2 host probe successfully and retain the APK/checksum artifact.
-- [ ] Identify exact required versions for FFmpeg, FreeImage, FreeType, gettext, HarfBuzz, ICU, libgit2, curl, OpenSSL, Poppler, JPEG, pugixml, LunaSVG, and rlottie.
+- [x] Inventory direct Android link artifacts and record dependency versions explicitly listed in the ES-DE 3.5.0 release notes.
+- [ ] Resolve the remaining Android FFmpeg, FreeImage, and pugixml version/build provenance gaps.
 - [ ] Determine which inputs can be built from public source and which may be obtained as redistributable binaries.
 - [ ] Create the pinned full-application GitHub Actions toolchain workflow.
 - [ ] Produce a reproducible native build of the unmodified ES-DE core for Android.
