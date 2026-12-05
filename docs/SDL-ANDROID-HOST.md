@@ -101,3 +101,18 @@ This probe uses SDL's ndk-build template. It validates the Java/JNI host and sha
 - SDL 2.30.7 Android README: https://github.com/libsdl-org/SDL/blob/release-2.30.7/docs/README-android.md
 - SDL 2.30.7 Android host: https://github.com/libsdl-org/SDL/tree/release-2.30.7/android-project
 - Android external native build packaging: https://developer.android.com/studio/projects/gradle-external-native-builds
+
+### libc++ runtime correction and verified host APK
+
+The first successful probe (run #5) exposed a legacy `libstdc++.so` dependency when its APK was included in the combined ABI audit. The probe script was corrected to set `APP_STL := c++_shared` and `APP_PLATFORM := android-29` in SDL's `Application.mk`.
+
+The corrected probe succeeded:
+
+- Workflow: [SDL2 Android Host Probe run #7](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47545130481)
+- Project commit: `56d96e52f0b9e6cbbb65d28858f5de3716074697`
+- Package ID: `org.es_de.frontend.ds`
+- APK SHA-256: `caebbba3dbf9da6816597dbd1e805d090a731e00e6844a44236bd56fb6fb06c6`
+- Artifact: [sdl2-android-host-probe](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47545130481/artifacts/15942454154), expires 2026-12-12.
+- Native runtime: `libSDL2.so`, `libmain.so`, and `libc++_shared.so`; no `libstdc++.so` dependency was found in the corrected host libraries.
+
+The earlier run #5 is superseded for future work. The corrected APK is still a host-only smoke test and has not been installed on the AYN Thor.
