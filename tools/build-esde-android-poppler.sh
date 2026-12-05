@@ -125,6 +125,9 @@ test -n "$POPPLER_LIB"
 OUT="${GITHUB_WORKSPACE:-$PWD}/dependency-output-poppler"
 mkdir -p "$OUT/include"
 cp -L "$POPPLER_LIB" "$OUT/libpoppler.so"
+CXX_SHARED="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
+test -s "$CXX_SHARED"
+cp "$CXX_SHARED" "$OUT/libc++_shared.so"
 if [[ -d "$PREFIX/include/poppler" ]]; then
   cp -a "$PREFIX/include/poppler" "$OUT/include/"
 fi
@@ -172,7 +175,7 @@ EOF
 
 (
   cd "$OUT"
-  sha256sum libpoppler.so | tee sha256.txt
+  sha256sum libpoppler.so libc++_shared.so | tee sha256.txt
 )
 
 echo "Built Poppler 26.06.0 candidate for Android arm64-v8a. ES-DE itself was not built."
