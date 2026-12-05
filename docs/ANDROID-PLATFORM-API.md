@@ -166,7 +166,7 @@ The absent `InputOverlay.h/.cpp` is used by the Android and iOS branches. The av
 ```cpp
 class InputOverlay {
 public:
-    enum class TriggerButtons {
+    enum TriggerButtons {
         TRIGGER_LEFT,
         TRIGGER_RIGHT
     };
