@@ -242,3 +242,25 @@ The libjpeg-turbo shared library was successfully built for `arm64-v8a` in GitHu
 - Artifact: [libjpeg-turbo-3.1.4.1-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47543910516/artifacts/15942502445), retained for 14 days.
 
 This supplies the direct `libjpeg.so` link input expected by the Android CMake branch. The headers and library still need to be placed into the final FreeImage include/build layout and validated through image decoding tests.
+
+## libpng 1.6.58 and OpenJPEG 2.5.4 Android candidates
+
+Both libraries were successfully built as static libraries for `arm64-v8a`:
+
+- Workflow: [libpng/OpenJPEG candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47544280070)
+- libpng tag/commit: `v1.6.58` / `3061454d980de7d53608f594194cfac722721d2a`
+- OpenJPEG tag/commit: `v2.5.4` / `6c4a29b00211eb0430fa0e5e890f1ce5c80f409f`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `25.2.9519653`
+- CMake: `3.22.1`
+- Build profile: Release static libraries; libpng tools/tests disabled; OpenJPEG codec tools, JPIP, viewer, Java, docs and tests disabled.
+
+| Output | SHA-256 |
+|---|---|
+| `libpng16.a` | `dd385613e228a486f5ae60beccc0609b72c7ccb25721aff32a55630e8faa8b3c` |
+| `libopenjp2.a` | `d23afcbbfa142494c86b20118e8bfd6bafe53645f94cec7a967502cf122f1ff9` |
+
+Artifact: [libpng-1.6.58-openjpeg-2.5.4-android-arm64-candidates](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47544280070/artifacts/15942901588), retained for 14 days.
+
+These are static dependency candidates for later FreeImage/Poppler builds. They have not yet been linked into either library.
