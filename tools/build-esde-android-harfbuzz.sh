@@ -2,6 +2,7 @@
 set -euo pipefail
 
 TAG="14.2.1"
+EXPECTED_COMMIT="56feae4035bdd48f62ba2b8d8c16232d4d89b3a4"
 WORK_DIR="${RUNNER_TEMP:-/tmp}/esde-android-harfbuzz"
 SOURCE_DIR="$WORK_DIR/source"
 BUILD_DIR="$WORK_DIR/build"
@@ -12,6 +13,10 @@ mkdir -p "$WORK_DIR"
 
 git clone --depth 1 --branch "$TAG" https://github.com/harfbuzz/harfbuzz.git "$SOURCE_DIR"
 ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
+if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+  echo "HarfBuzz source pin mismatch: expected $EXPECTED_COMMIT, got $ACTUAL_COMMIT" >&2
+  exit 1
+fi
 
 cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
   -G Ninja \
