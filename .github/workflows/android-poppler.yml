@@ -77,7 +77,9 @@ jobs:
           CMAKE_HASHES="$RUNNER_TEMP/cmake-3.28.1-SHA-256.txt"
           curl --fail --location --retry 4 --retry-delay 3 https://cmake.org/files/v3.28/cmake-3.28.1-linux-x86_64.tar.gz --output "$CMAKE_ARCHIVE"
           curl --fail --location --retry 4 --retry-delay 3 https://cmake.org/files/v3.28/cmake-3.28.1-SHA-256.txt --output "$CMAKE_HASHES"
-          grep 'cmake-3.28.1-linux-x86_64.tar.gz' "$CMAKE_HASHES" | sha256sum --check -
+          CMAKE_SHA="$(grep 'cmake-3.28.1-linux-x86_64.tar.gz' "$CMAKE_HASHES" | awk '{print $1}')"
+          test -n "$CMAKE_SHA"
+          printf '%s  %s\n' "$CMAKE_SHA" "$CMAKE_ARCHIVE" | sha256sum --check -
           tar -xzf "$CMAKE_ARCHIVE" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/cmake-3.28.1-linux-x86_64/bin" >> "$GITHUB_PATH"
 
