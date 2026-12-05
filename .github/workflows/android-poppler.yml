@@ -70,10 +70,16 @@ jobs:
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-34" "ndk;25.2.9519653" "cmake;3.28.1"
+          "$SDKMANAGER" "platforms;android-34" "ndk;25.2.9519653"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/25.2.9519653" >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/cmake/3.28.1/bin" >> "$GITHUB_PATH"
+          CMAKE_ARCHIVE="$RUNNER_TEMP/cmake-3.28.1-linux-x86_64.tar.gz"
+          CMAKE_HASHES="$RUNNER_TEMP/cmake-3.28.1-SHA-256.txt"
+          curl --fail --location --retry 4 --retry-delay 3 https://cmake.org/files/v3.28/cmake-3.28.1-linux-x86_64.tar.gz --output "$CMAKE_ARCHIVE"
+          curl --fail --location --retry 4 --retry-delay 3 https://cmake.org/files/v3.28/cmake-3.28.1-SHA-256.txt --output "$CMAKE_HASHES"
+          grep 'cmake-3.28.1-linux-x86_64.tar.gz' "$CMAKE_HASHES" | sha256sum --check -
+          tar -xzf "$CMAKE_ARCHIVE" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/cmake-3.28.1-linux-x86_64/bin" >> "$GITHUB_PATH"
 
       - name: Build Poppler candidate
         run: bash tools/build-esde-android-poppler.sh
