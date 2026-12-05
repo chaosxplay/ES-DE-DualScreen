@@ -61,4 +61,4 @@ A separate, manually triggered workflow named **SDL2 Android Host Probe** is bei
 - ABI: `arm64-v8a`
 - Output: a short-retention probe APK and SHA-256 checksum
 
-This is a host/toolchain smoke test only. It does not compile ES-DE, does not include Companion, and must not be described as a working ES-DE Dual Screen APK. The first run must be inspected and any failure fixed before the probe is considered validated.
+This is a host/toolchain smoke test only. It does not compile ES-DE, does not include Companion, and must not be described as a working ES-DE Dual Screen APK. The first successful run is recorded in [SDL2 Android host investigation](SDL-ANDROID-HOST.md). The probe initially exposed a Gradle dependency-fetch HTTP 429 issue; the script now prefers a Maven Central mirror before the official Maven Central repository. The successful APK is a host smoke test only and has not been installed on a physical device.
