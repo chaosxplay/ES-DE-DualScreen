@@ -31,7 +31,7 @@ The Android branch of the source CMake configuration directly links the followin
 | `libicui18n.a` | ICU 78.3 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libicuuc.a` | ICU 78.3 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libintl.so` | gettext/libintl 1.0 | Candidate pinned |
-| `libjpeg.so` | libjpeg-turbo 3.1.4.1 | Candidate pinned |
+| `libjpeg.so` | libjpeg-turbo 3.1.4.1 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libpoppler.so` | Poppler 26.06.0 | Candidate pinned |
 | `libpugixml.a` | v1.15 is a candidate based on the previous release's dependency update; v3.5.0 does not restate the version | Candidate built; exact release pin still needs confirmation |
 | `libSDL2.so` | SDL 2.30.7 | Candidate pinned |
@@ -225,3 +225,20 @@ The dependency workflow was extended to build libgit2 1.9.4 against the same Ope
 - Artifact: [openssl-4.0.1-curl-8.20.0-libgit2-1.9.4-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47543456358/artifacts/15943005588), retained for 14 days.
 
 The build log confirms libgit2 found OpenSSL 4.0.1 and linked `libgit2.so`. This candidate still needs to be linked into the ES-DE target and tested with the frontend's theme/update functionality.
+
+## libjpeg-turbo 3.1.4.1 Android candidate build
+
+The libjpeg-turbo shared library was successfully built for `arm64-v8a` in GitHub Actions, with a second run verifying the source commit:
+
+- Workflow: [libjpeg-turbo candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47543910516)
+- Source tag: `3.1.4.1`
+- Source commit: `9217719d3a58633923b096af4c1d50d304768a64`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `25.2.9519653`
+- CMake: `3.22.1`
+- Build profile: Release shared library; SIMD, TurboJPEG API, tools, tests, Java and fuzz targets disabled
+- `libjpeg.so` SHA-256: `a8ee55c37e483a1379c3766a83779c55b2c16a9db5550aec50271cbff3de297b`
+- Artifact: [libjpeg-turbo-3.1.4.1-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47543910516/artifacts/15942502445), retained for 14 days.
+
+This supplies the direct `libjpeg.so` link input expected by the Android CMake branch. The headers and library still need to be placed into the final FreeImage include/build layout and validated through image decoding tests.
