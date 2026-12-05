@@ -58,6 +58,38 @@ cp "$SOURCE_DIR/Source/FreeImage.h" "$OUT/include/"
 cp "$SOURCE_DIR/license-fi.txt" "$OUT/license-fi.txt"
 cp "$SOURCE_DIR/license-gplv2.txt" "$OUT/license-gplv2.txt"
 
+CXX_SHARED="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
+test -s "$CXX_SHARED"
+cp "$CXX_SHARED" "$OUT/libc++_shared.so"
+
+READELF="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+for candidate in "$OUT/libfreeimage.so" "$OUT/libc++_shared.so"; do
+  machine="$("$READELF" -h "$candidate" | awk -F: '/Machine:/{gsub(/^[[:space:]]+/, "", $2); print $2; exit}')"
+  if [[ "$machine" != "AArch64" ]]; then
+    echo "$(basename "$candidate") has unexpected machine: $machine" >&2
+    exit 1
+  fi
+done
+
+SYSTEM_LIBS='libc.so libm.so libdl.so liblog.so libandroid.so libEGL.so libGLESv1_CM.so libGLESv2.so libOpenSLES.so libjnigraphics.so libz.so libmediandk.so libvulkan.so libatomic.so libsync.so libaaudio.so'
+: > "$OUT/elf-dependencies.txt"
+for candidate in "$OUT/libfreeimage.so" "$OUT/libc++_shared.so"; do
+  name="$(basename "$candidate")"
+  echo "[$name] AArch64" >> "$OUT/elf-dependencies.txt"
+  needed="$("$READELF" -d "$candidate" | sed -n 's/.*Shared library: \\[\\([^]]*\\)\\].*/\\1/p')"
+  while IFS= read -r dep; do
+    [[ -z "$dep" ]] && continue
+    if [[ -f "$OUT/$dep" ]]; then
+      echo "  bundled: $dep" >> "$OUT/elf-dependencies.txt"
+    elif [[ " $SYSTEM_LIBS " == *" $dep "* ]]; then
+      echo "  Android system: $dep" >> "$OUT/elf-dependencies.txt"
+    else
+      echo "$name -> unresolved $dep" >&2
+      exit 1
+    fi
+  done <<< "$needed"
+done
+
 cat > "$OUT/build-manifest.txt" <<EOF
 Dependency: FreeImage maintained fork
 Version: 3.19.29
@@ -79,7 +111,7 @@ EOF
 
 (
   cd "$OUT"
-  sha256sum libfreeimage.so | tee sha256.txt
+  sha256sum libfreeimage.so libc++_shared.so | tee sha256.txt
 )
 
 echo "Built FreeImage 3.19.29 for Android arm64-v8a. ES-DE itself was not built."
