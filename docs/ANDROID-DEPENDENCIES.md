@@ -24,7 +24,7 @@ The Android branch of the source CMake configuration directly links the followin
 | `libcurl.so` | curl 8.20.0 | Candidate pinned |
 | `libcrypto.so` | OpenSSL 4.0.1 | Candidate pinned |
 | `libfreeimage.so` | No FreeImage version stated | Version unresolved |
-| `libfreetype.so` | FreeType 2.14.3 | Candidate pinned |
+| `libfreetype.so` | FreeType 2.14.3 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libgit2.so` | libgit2 1.9.4 | Candidate pinned |
 | `libharfbuzz.so` | HarfBuzz 14.2.1 | Candidate pinned |
 | `libicudata.a` | ICU 78.3 | Candidate pinned |
@@ -131,3 +131,21 @@ A separate GitHub Actions workflow successfully built the upstream pugixml 1.15 
 - Artifact: [pugixml-1.15-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540558591/artifacts/15941183234), retained for 14 days.
 
 This is a candidate, not yet an approved ES-DE 3.5.0 Android pin. The prior ES-DE 3.4.0 release notes listed pugixml 1.15, but the 3.5.0 release notes do not explicitly repeat that version. The 3.5.0 CMake package finder requires at least 1.09 on non-Windows desktop builds; the Android branch links the static archive directly. The candidate still needs to be linked into the real ES-DE Android target and runtime-tested.
+
+## FreeType 2.14.3 Android candidate build
+
+The FreeType 2.14.3 shared library and headers were successfully built twice in GitHub Actions, with the second run verifying the pinned source commit:
+
+- Workflow: [FreeType candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540812288)
+- Source tag: `VER-2-14-3`
+- Source commit: `0a0221a1347e2f1e07c395263540026e9a0aa7c7`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `25.2.9519653`
+- CMake: `3.22.1`
+- Output: `libfreetype.so` and generated/source headers
+- Build options: Release shared library; zlib, bzip2, libpng, HarfBuzz, and Brotli integrations disabled
+- Library SHA-256: `d5aed67cec00221e35804cf93c615349ebb81c89e3037ccdd9a29cce4afe719a`
+- Artifact: [freetype-2.14.3-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540812288/artifacts/15941287317), retained for 14 days.
+
+The disabled optional integrations are a deliberate first build profile to avoid introducing unbuilt transitive dependencies. This candidate has not yet been linked into ES-DE; font loading and shaping must be tested with the final HarfBuzz configuration before it can be treated as the production library.
