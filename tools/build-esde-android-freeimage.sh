@@ -2,6 +2,7 @@
 set -euo pipefail
 
 TAG="3.19.29"
+EXPECTED_COMMIT="b9475264c1e4a61a8eadfad70515864e5f39da16"
 WORK_DIR="${RUNNER_TEMP:-/tmp}/esde-android-freeimage"
 SOURCE_DIR="$WORK_DIR/source"
 BUILD_DIR="$WORK_DIR/build"
@@ -13,6 +14,10 @@ mkdir -p "$WORK_DIR"
 
 git clone --depth 1 --branch "$TAG" https://github.com/danoli3/FreeImage.git "$SOURCE_DIR"
 ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
+if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+  echo "FreeImage source pin mismatch: expected $EXPECTED_COMMIT, got $ACTUAL_COMMIT" >&2
+  exit 1
+fi
 
 cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
   -G Ninja \
@@ -40,9 +45,9 @@ cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
 
 cmake --build "$BUILD_DIR" --target FreeImage --parallel 2
 
-FREEIMAGE_LIB="$(find "$BUILD_DIR" -type f -name 'libfreeimage.so' -print -quit)"
+FREEIMAGE_LIB="$(find "$BUILD_DIR" -type f -name 'libFreeImage.so' -print -quit)"
 if [[ -z "$FREEIMAGE_LIB" ]]; then
-  FREEIMAGE_LIB="$(find "$BUILD_DIR" -type f -name 'libfreeimage.so.*' -print -quit)"
+  FREEIMAGE_LIB="$(find "$BUILD_DIR" -type f -name 'libFreeImage.so.*' -print -quit)"
 fi
 test -n "$FREEIMAGE_LIB"
 
