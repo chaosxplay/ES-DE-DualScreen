@@ -57,6 +57,32 @@ Libs: -L\${libdir} -lopenjp2
 Cflags: -I\${includedir}
 EOF
 
+# The OpenJPEG build artifact intentionally contains only its library and
+# headers. Recreate the small upstream CMake package config for consumers.
+mkdir -p "$DEPS_PREFIX/lib/cmake/openjpeg"
+cat > "$DEPS_PREFIX/lib/cmake/openjpeg/OpenJPEGConfig.cmake" <<EOF
+set(OPENJPEG_FOUND TRUE)
+set(OpenJPEG_FOUND TRUE)
+set(OPENJPEG_MAJOR_VERSION 2)
+set(OPENJPEG_MINOR_VERSION 5)
+set(OPENJPEG_BUILD_VERSION 4)
+set(OPENJPEG_VERSION 2.5.4)
+set(OpenJPEG_VERSION 2.5.4)
+set(OPENJPEG_INCLUDE_DIRS "$DEPS_PREFIX/include/openjpeg-2.5")
+set(OPENJPEG_LIBRARIES openjp2)
+if(NOT TARGET openjp2)
+  add_library(openjp2 STATIC IMPORTED)
+  set_target_properties(openjp2 PROPERTIES
+    IMPORTED_LOCATION "$DEPS_PREFIX/lib/libopenjp2.a"
+    INTERFACE_INCLUDE_DIRECTORIES "$DEPS_PREFIX/include/openjpeg-2.5")
+endif()
+if(NOT TARGET OpenJPEG::openjp2)
+  add_library(OpenJPEG::openjp2 ALIAS openjp2)
+endif()
+EOF
+cp "$DEPS_PREFIX/lib/cmake/openjpeg/OpenJPEGConfig.cmake" "$DEPS_PREFIX/lib/cmake/openjpeg/openjpeg-config.cmake"
+cp "$DEPS_PREFIX/lib/cmake/openjpeg/OpenJPEGConfig.cmake" "$DEPS_PREFIX/lib/cmake/openjpeg/OPENJPEGConfig.cmake"
+
 curl --fail --location --retry 4 --retry-delay 3 "$POPPLER_URL" --output "$ARCHIVE"
 printf '%s  %s\n' "$POPPLER_SHA256" "$ARCHIVE" | sha256sum --check -
 tar -xJf "$ARCHIVE" --strip-components=1 -C "$SOURCE_DIR"
@@ -91,6 +117,7 @@ cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
   -DTIFF_INCLUDE_DIR="$DEPS_PREFIX/include" \
   -DTIFF_LIBRARY="$DEPS_PREFIX/lib/libtiff.a" \
   -DOPENJPEG_INCLUDE_DIRS="$DEPS_PREFIX/include/openjpeg-2.5" \
+  -DOpenJPEG_DIR="$DEPS_PREFIX/lib/cmake/openjpeg" \
   -DOPENJPEG_LIBRARIES="$DEPS_PREFIX/lib/libopenjp2.a" \
   -DFONT_CONFIGURATION=android \
   -DENABLE_UTILS=OFF \
