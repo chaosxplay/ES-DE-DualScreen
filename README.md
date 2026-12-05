@@ -65,6 +65,8 @@ The primary validation device is the AYN Thor dual-screen Android handheld. The 
 ## Documentation
 
 - [Roadmap](ROADMAP.md)
+- [Source provenance and licensing](SOURCES.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Android port and source-gap notes](docs/ANDROID-PORT.md)
+- [Companion integration analysis](docs/COMPANION-INTEGRATION.md)
 - [Build strategy](docs/BUILD.md)
