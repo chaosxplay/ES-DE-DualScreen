@@ -44,7 +44,6 @@ copy_lib "$ARTIFACT_ROOT/libjpeg" "libjpeg.so"
 copy_lib "$ARTIFACT_ROOT/png-openjpeg" "libpng16.a"
 copy_lib "$ARTIFACT_ROOT/png-openjpeg" "libopenjp2.a"
 copy_lib "$ARTIFACT_ROOT/libtiff" "libtiff.a"
-copy_lib "$ARTIFACT_ROOT/freeimage" "libfreeimage.so"
 
 # Extract the SDL2 host probe's native libraries from its APK.
 APK="$(find "$ARTIFACT_ROOT/sdl-host" -type f -name 'esde-sdl2-host-probe.apk' -print -quit)"
