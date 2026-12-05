@@ -69,7 +69,7 @@ manifest.write_text(manifest_text, encoding="utf-8")
 root_build = path.parent.parent / "build.gradle"
 root_text = root_build.read_text(encoding="utf-8")
 mirror = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
-root_text = root_text.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+root_text = root_text.replace("mavenCentral()", mirror + "\n        mavenCentral()")
 root_build.write_text(root_text, encoding="utf-8")
 PY
 
