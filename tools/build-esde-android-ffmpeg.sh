@@ -2,6 +2,7 @@
 set -euo pipefail
 
 TAG="n8.1.1"
+EXPECTED_COMMIT="239f2c733de417201d7ad3b3b8b0d9b63285b2b1"
 WORK_DIR="${RUNNER_TEMP:-/tmp}/esde-android-ffmpeg"
 SOURCE_DIR="$WORK_DIR/source"
 PREFIX="$WORK_DIR/prefix"
@@ -15,6 +16,10 @@ mkdir -p "$WORK_DIR"
 
 git clone --depth 1 --branch "$TAG" https://github.com/FFmpeg/FFmpeg.git "$SOURCE_DIR"
 ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
+if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+  echo "FFmpeg source pin mismatch: expected $EXPECTED_COMMIT, got $ACTUAL_COMMIT" >&2
+  exit 1
+fi
 
 (
   cd "$SOURCE_DIR"
@@ -40,7 +45,6 @@ ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
     --disable-debug \
     --disable-network \
     --disable-avdevice \
-    --disable-postproc \
     --disable-encoders \
     --disable-muxers \
     --disable-devices \
