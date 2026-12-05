@@ -25,6 +25,7 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 - [x] Build LunaSVG 3.5.0 and rlottie 0.2 as arm64-v8a static libraries from the pinned source archive in GitHub Actions.
 - [x] Build pugixml 1.15 as an arm64-v8a candidate; retain the unresolved question of whether it is the exact v3.5.0 Android pin.
 - [x] Build FreeType 2.14.3 as an arm64-v8a shared-library candidate.
+- [x] Build HarfBuzz 14.2.1 as an arm64-v8a shared-library candidate.
 - [ ] Determine which inputs can be built from public source and which may be obtained as redistributable binaries.
 - [ ] Create the pinned full-application GitHub Actions toolchain workflow.
 - [ ] Produce a reproducible native build of the unmodified ES-DE core for Android.
