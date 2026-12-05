@@ -20,7 +20,7 @@ cmake_minimum_required(VERSION 3.15)
 project(ESDEPugixmlAndroid LANGUAGES CXX)
 add_subdirectory("$SOURCE_DIR" pugixml)
 set_target_properties(pugixml PROPERTIES
-    ARCHIVE_OUTPUT_DIRECTORY "${PROBE_DIR}/android_${ANDROID_ABI}")
+    ARCHIVE_OUTPUT_DIRECTORY "${PROBE_DIR}/android_$ABI")
 EOF
 
 cmake -S "$PROBE_DIR" -B "$BUILD_DIR" \
