@@ -8,8 +8,8 @@ READELF="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
 AR="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
 ABI="arm64-v8a"
 
-rm -rf "$ARTIFACT_ROOT" "$OUT"
-mkdir -p "$ARTIFACT_ROOT" "$OUT"
+rm -rf "$OUT"
+mkdir -p "$OUT"
 
 # Each directory is populated by actions/download-artifact from a successful
 # candidate build. The artifacts are temporary CI evidence, not source inputs.
