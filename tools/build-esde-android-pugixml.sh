@@ -2,6 +2,7 @@
 set -euo pipefail
 
 TAG="v1.15"
+EXPECTED_COMMIT="ee86beb30e4973f5feffe3ce63bfa4fbadf72f38"
 WORK_DIR="${RUNNER_TEMP:-/tmp}/esde-android-pugixml"
 SOURCE_DIR="$WORK_DIR/source"
 PROBE_DIR="$WORK_DIR/probe"
@@ -12,6 +13,11 @@ rm -rf "$WORK_DIR"
 mkdir -p "$WORK_DIR"
 
 git clone --depth 1 --branch "$TAG" https://github.com/zeux/pugixml.git "$SOURCE_DIR"
+ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
+if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+  echo "pugixml source pin mismatch: expected $EXPECTED_COMMIT, got $ACTUAL_COMMIT" >&2
+  exit 1
+fi
 grep -q 'PUGIXML_VERSION 1150' "$SOURCE_DIR/src/pugixml.hpp"
 
 mkdir -p "$PROBE_DIR"
@@ -50,6 +56,7 @@ Dependency: pugixml
 Version: 1.15
 Source repository: https://github.com/zeux/pugixml
 Source tag: $TAG
+Source commit: $EXPECTED_COMMIT
 Android ABI: $ABI
 Android platform: android-29
 NDK: 25.2.9519653
