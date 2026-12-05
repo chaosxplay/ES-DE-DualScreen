@@ -14,12 +14,14 @@ The pinned commit is used here rather than the moving default branch. Keep the u
 At the pinned commit:
 
 - `settings.gradle.kts` includes only `:app`.
-- The module applies `com.android.application`, Kotlin Android, Compose, Kotlin serialization, ktlint, and detekt plugins.
+- The module applies `com.android.application`, Kotlin Android, Compose, Kotlin serialization, ktlint, and detekt plugins. The version catalog includes an application plugin alias but no library plugin alias; the integrated root build must add a `com.android.library` alias using the same pinned AGP version.
 - Namespace and application ID are both `com.esde.companion`.
 - minSdk is 29; targetSdk and compileSdk are 35.
 - Java and Kotlin target 17.
 - The module enables Compose and BuildConfig.
 - Dependencies include AndroidX Compose, Navigation, DataStore, Media3, Coil, coroutines, serialization, security crypto, WebView, and the RetroAchievements API dependency.
+
+The pinned version catalog sets Gradle wrapper 9.5.0, Android Gradle Plugin 9.3.2, Kotlin 2.2.10, and Java/Kotlin bytecode target 17. Its dependency repositories include Google, Maven Central, and JitPack (the RetroAchievements API dependency is fetched from JitPack); the root repository policy is `FAIL_ON_PROJECT_REPOS`.
 
 For a single-APK integration, the module must become a library or be reorganized into an equivalent in-process feature module. Remove application-only configuration such as `applicationId`, application signing configuration, app output naming, and the standalone update APK variant logic. Preserve the namespace/package for existing Kotlin source unless there is a deliberate package migration.
 
