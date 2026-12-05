@@ -2,6 +2,7 @@
 set -euo pipefail
 
 TAG="v4.7.1"
+EXPECTED_COMMIT="5fe20d0e9aba49a6a350ed533459d1505203838f"
 WORK_DIR="${RUNNER_TEMP:-/tmp}/esde-android-libtiff"
 SOURCE_DIR="$WORK_DIR/source"
 BUILD_DIR="$WORK_DIR/build"
@@ -16,6 +17,10 @@ mkdir -p "$WORK_DIR"
 
 git clone --depth 1 --branch "$TAG" https://gitlab.com/libtiff/libtiff.git "$SOURCE_DIR"
 ACTUAL_COMMIT="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
+if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+  echo "libtiff source pin mismatch: expected $EXPECTED_COMMIT, got $ACTUAL_COMMIT" >&2
+  exit 1
+fi
 
 test -f "$SYSROOT/usr/include/zlib.h"
 test -s "$ZLIB_LIB"
