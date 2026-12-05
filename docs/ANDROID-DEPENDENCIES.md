@@ -15,12 +15,12 @@ The Android branch of the source CMake configuration directly links the followin
 
 | Artifact | Release-note version evidence | Status |
 |---|---|---|
-| `libavcodec.so` | No Android FFmpeg version stated | Version unresolved |
-| `libavfilter.so` | No Android FFmpeg version stated | Version unresolved |
-| `libavformat.so` | No Android FFmpeg version stated | Version unresolved |
-| `libavutil.so` | No Android FFmpeg version stated | Version unresolved |
-| `libswresample.so` | No Android FFmpeg version stated | Version unresolved |
-| `libswscale.so` | No Android FFmpeg version stated | Version unresolved |
+| `libavcodec.so` | FFmpeg 8.1.1 alternate candidate; Android pin not stated | Built for arm64-v8a; candidate pending ES-DE integration |
+| `libavfilter.so` | FFmpeg 8.1.1 alternate candidate; Android pin not stated | Built for arm64-v8a; candidate pending ES-DE integration |
+| `libavformat.so` | FFmpeg 8.1.1 alternate candidate; Android pin not stated | Built for arm64-v8a; candidate pending ES-DE integration |
+| `libavutil.so` | FFmpeg 8.1.1 alternate candidate; Android pin not stated | Built for arm64-v8a; candidate pending ES-DE integration |
+| `libswresample.so` | FFmpeg 8.1.1 alternate candidate; Android pin not stated | Built for arm64-v8a; candidate pending ES-DE integration |
+| `libswscale.so` | FFmpeg 8.1.1 alternate candidate; Android pin not stated | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libcurl.so` | curl 8.20.0 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libcrypto.so` | OpenSSL 4.0.1 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libfreeimage.so` | ES-DE 3.5.0 release notes do not state a version; maintained fork 3.19.29 built as an alternate candidate | Alternate candidate built; exact upstream pin unresolved |
@@ -319,3 +319,28 @@ Because the ES-DE 3.5.0 release notes do not identify the FreeImage version used
 - Artifact: [freeimage-3.19.29-android-arm64-alternate-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47546130617/artifacts/15943454081), retained for 14 days.
 
 **Version and licensing caveat:** this is not proven to be the FreeImage version used by ES-DE 3.5.0. The maintained fork provides the FreeImage Public License 1.0 and a GPLv2 alternative; the artifact includes both license texts. Before using or redistributing this candidate, review the FIPL source-availability/notice obligations and all bundled codec licenses. It has not yet been linked into ES-DE or tested against the frontend's image-loading behavior.
+
+## FFmpeg 8.1.1 alternate Android candidate
+
+The six shared libraries referenced by the ES-DE Android CMake branch were successfully built from the official FFmpeg 8.1.1 source tag:
+
+- Workflow: [FFmpeg alternate candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47546478710)
+- Source tag/commit: `n8.1.1` / `239f2c733de417201d7ad3b3b8b0d9b63285b2b1`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `25.2.9519653`
+- Build profile: Release shared libraries; programs/docs/debug/network/avdevice/encoders/muxers/devices disabled; decoders, demuxers, filters and local-file protocols retained
+- ELF validation: all six libraries are AArch64 and their shared dependencies resolve within the set or Android system libraries.
+
+| Output | SHA-256 |
+|---|---|
+| `libavcodec.so` | `faee96fbfd5410b04662c3b7f0145fc4dc15c18662f8991779b6013c4d06084b` |
+| `libavfilter.so` | `25c9925638bd57eacbf88ca86154964bf5c089933eca5ec521e0f0eafeeebff1` |
+| `libavformat.so` | `e5be562e1b59cd03b9bd9ecdaa5987990637b2df765e35876d1b66a3d4d93fb5` |
+| `libavutil.so` | `79985f69da9804870b8384aa0fcbedb4d7640b1d1bfd3f99c0597836383aca47` |
+| `libswresample.so` | `1c9bb82778cc7c24e93c62fef3ec4cc6eedde19fe34dad6bad85c8d8de3a7bab` |
+| `libswscale.so` | `8209bed8cc7a29fec08101f42035db280a6b9731c4c72bcd0d91bcd2c24072c2` |
+
+Artifact: [ffmpeg-8.1.1-android-arm64-alternate-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47546478710/artifacts/15943791824), retained for 14 days.
+
+**Version caveat:** the ES-DE 3.5.0 release notes mention FFmpeg 8.1.1 for desktop platforms but do not explicitly state the Android FFmpeg version. This is therefore an alternate Android candidate, not a verified reproduction of the official Android binary. It still needs to be linked to ES-DE and tested with actual video metadata playback, audio resampling, filters, and hardware decoding expectations.
