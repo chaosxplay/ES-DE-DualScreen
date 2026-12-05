@@ -65,6 +65,12 @@ manifest = path.parent / "src/main/AndroidManifest.xml"
 manifest_text = manifest.read_text(encoding="utf-8")
 manifest_text = manifest_text.replace('android:name="SDLActivity"', 'android:name="org.libsdl.app.SDLActivity"', 1)
 manifest.write_text(manifest_text, encoding="utf-8")
+
+root_build = path.parent.parent / "build.gradle"
+root_text = root_build.read_text(encoding="utf-8")
+mirror = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
+root_text = root_text.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+root_build.write_text(root_text, encoding="utf-8")
 PY
 
 cat > "$PROJECT_DIR/app/jni/src/Android.mk" <<'EOF'
