@@ -1,0 +1,73 @@
+# Roadmap
+
+This roadmap tracks engineering milestones. A milestone is complete only when its stated verification has been performed and recorded.
+
+## M0 — Repository and provenance
+
+- [x] Create the public project repository.
+- [x] Record ES-DE 3.5.0 tag and commit baseline.
+- [x] Record Companion 1.1.2 and the localization project's pinned source baseline.
+- [ ] Add a component-by-component license and redistribution review.
+- [ ] Record checksums and provenance for all imported source archives.
+
+**Exit criteria:** source origins and redistribution conditions are documented; no unreviewed proprietary code or binary is committed.
+
+## M1 — Android build feasibility
+
+- [ ] Inventory all Android-specific files referenced by the ES-DE 3.5.0 CMake configuration.
+- [ ] Identify the exact required SDL, FFmpeg, FreeImage, font, image, and other native dependencies and their supported versions/ABIs.
+- [ ] Determine which inputs can be built from public source and which may be obtained as redistributable binaries.
+- [ ] Create a pinned GitHub Actions toolchain workflow.
+- [ ] Produce a reproducible native build of the unmodified ES-DE core for Android.
+
+**Exit criteria:** CI builds the native core with pinned dependencies; build logs and dependency provenance are retained.
+
+## M2 — Android host and platform layer
+
+- [ ] Design the Android application host and JNI boundary.
+- [ ] Implement the Android platform functions required by the ES-DE core.
+- [ ] Implement lifecycle, storage/SAF permissions, input, media, and emulator launch integration as required by the inspected source.
+- [ ] Restore or replace Android touch virtual-input overlay functionality where required.
+- [ ] Build and launch a minimal ES-DE Android application.
+
+**Exit criteria:** ES-DE launches on an Android device and core navigation/input/game-launch paths work.
+
+## M3 — Companion integration
+
+- [ ] Convert the pinned Companion app module into a library/integrated module where technically and legally appropriate.
+- [ ] Reconcile manifest components, providers, authorities, application initialization, permissions, and package-name assumptions.
+- [ ] Preserve the Chinese localization resources and source patch process.
+- [ ] Integrate Companion as an internal activity/screen, not a second separately installed app.
+
+**Exit criteria:** one APK contains both ES-DE and Companion, and both screens can be opened independently.
+
+## M4 — Dual-display management
+
+- [ ] Discover displays dynamically through Android DisplayManager.
+- [ ] Resolve primary/secondary physical display roles without hard-coded display IDs.
+- [ ] Add persistent layout selection (ES-DE upper / Companion lower; inverse).
+- [ ] Launch each activity on its assigned display with capability checks and fallback behavior.
+- [ ] Coordinate game launch, Companion visibility, lifecycle, and focus restoration without root or Shizuku.
+
+**Exit criteria:** both layouts work on AYN Thor; unsupported display policies fail gracefully on other devices.
+
+## M5 — Native touch interaction
+
+- [ ] Translate Android pointer/touch events into ES-DE UI interaction.
+- [ ] Support tap selection, scroll/drag, and long-press without confusing a scroll for a click.
+- [ ] Support configurable single-tap or double-tap game activation (default: double-tap).
+- [ ] Add an option to enable/disable native touch interaction (default: enabled).
+- [ ] Retain the existing virtual input overlay as an independently configurable option.
+- [ ] Ensure touch on each display is routed only to the app shown on that display.
+
+**Exit criteria:** game lists, system lists, menus, and settings are directly operable by touch; physical controller operation remains functional.
+
+## M6 — Stabilization and release
+
+- [ ] Test install/update without replacing official ES-DE or standalone Companion.
+- [ ] Test both display layouts, game launch/exit, focus restoration, storage access, media, and touch.
+- [ ] Verify application ID `org.es_de.frontend.ds`.
+- [ ] Publish signed release APKs only after signing and redistribution policies are documented.
+- [ ] Publish release notes and known limitations.
+
+**Exit criteria:** reproducible CI build and documented AYN Thor test results.
