@@ -23,7 +23,7 @@ The Android branch of the source CMake configuration directly links the followin
 | `libswscale.so` | No Android FFmpeg version stated | Version unresolved |
 | `libcurl.so` | curl 8.20.0 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libcrypto.so` | OpenSSL 4.0.1 | Built for arm64-v8a; candidate pending ES-DE integration |
-| `libfreeimage.so` | No FreeImage version stated | Version unresolved |
+| `libfreeimage.so` | ES-DE 3.5.0 release notes do not state a version; maintained fork 3.19.29 built as an alternate candidate | Alternate candidate built; exact upstream pin unresolved |
 | `libfreetype.so` | FreeType 2.14.3 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libgit2.so` | libgit2 1.9.4 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libharfbuzz.so` | HarfBuzz 14.2.1 | Built for arm64-v8a; candidate pending ES-DE integration |
@@ -298,3 +298,24 @@ The candidate libraries from the individual build workflows were downloaded into
 - Audit report artifact: [android-arm64-candidate-abi-audit](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47545339471/artifacts/15942893249).
 
 This is a useful compatibility gate: the currently built native candidates agree on ABI and have a closed shared-library dependency set. It is **not** a link of the ES-DE CMake target, and it does not establish that the libraries' headers, compile definitions, symbol versions, or runtime behavior are compatible with ES-DE. The missing FFmpeg, FreeImage, gettext/libintl and final Poppler integration are also not covered.
+
+## FreeImage 3.19.29 alternate Android candidate
+
+Because the ES-DE 3.5.0 release notes do not identify the FreeImage version used by the Android build, a maintained fork was built as an explicitly alternate candidate:
+
+- Workflow: [FreeImage alternate candidate run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47546130617)
+- Source: `danoli3/FreeImage`
+- Tag/commit: `3.19.29` / `b9475264c1e4a61a8eadfad70515864e5f39da16`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `25.2.9519653`
+- CMake: `3.22.1`
+- Output: `libfreeimage.so` and `FreeImage.h`
+- Bundled codecs enabled: zlib, libpng, libtiff, libjpeg, OpenJPEG
+- WebP, LibRawLite, OpenEXR, JPEG-XR and tests disabled
+- ELF check: AArch64; all shared dependencies resolved; `libc++_shared.so` included
+- `libfreeimage.so` SHA-256: `98435b4b0d19bb050149c511bdace31e1d8e194daea3da6426c965389408bbd4`
+- `libc++_shared.so` SHA-256: `33f661fc80c90913fe365a2bb6ee0bb7ed4c01b9c797fcecf1e60070e00019d6`
+- Artifact: [freeimage-3.19.29-android-arm64-alternate-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47546130617/artifacts/15943454081), retained for 14 days.
+
+**Version and licensing caveat:** this is not proven to be the FreeImage version used by ES-DE 3.5.0. The maintained fork provides the FreeImage Public License 1.0 and a GPLv2 alternative; the artifact includes both license texts. Before using or redistributing this candidate, review the FIPL source-availability/notice obligations and all bundled codec licenses. It has not yet been linked into ES-DE or tested against the frontend's image-loading behavior.
