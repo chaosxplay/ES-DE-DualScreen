@@ -13,8 +13,6 @@ mkdir -p "$ARTIFACT_ROOT" "$OUT"
 
 # Each directory is populated by actions/download-artifact from a successful
 # candidate build. The artifacts are temporary CI evidence, not source inputs.
-find "$ARTIFACT_ROOT" -type f -name '*.apk' -delete
-
 LIB_DIR="$OUT/lib/$ABI"
 mkdir -p "$LIB_DIR"
 
