@@ -2,7 +2,9 @@
 set -euo pipefail
 
 PNG_TAG="v1.6.58"
+PNG_EXPECTED_COMMIT="3061454d980de7d53608f594194cfac722721d2a"
 OPENJPEG_TAG="v2.5.4"
+OPENJPEG_EXPECTED_COMMIT="6c4a29b00211eb0430fa0e5e890f1ce5c80f409f"
 WORK_DIR="${RUNNER_TEMP:-/tmp}/esde-android-png-openjpeg"
 PNG_SOURCE="$WORK_DIR/libpng"
 PNG_BUILD="$WORK_DIR/libpng-build"
@@ -17,6 +19,10 @@ mkdir -p "$WORK_DIR"
 
 git clone --depth 1 --branch "$PNG_TAG" https://github.com/pnggroup/libpng.git "$PNG_SOURCE"
 PNG_COMMIT="$(git -C "$PNG_SOURCE" rev-parse HEAD)"
+if [[ "$PNG_COMMIT" != "$PNG_EXPECTED_COMMIT" ]]; then
+  echo "libpng source pin mismatch: expected $PNG_EXPECTED_COMMIT, got $PNG_COMMIT" >&2
+  exit 1
+fi
 cmake -S "$PNG_SOURCE" -B "$PNG_BUILD" \
   -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
@@ -35,6 +41,10 @@ test -s "$PNG_PREFIX/lib/libpng16.a"
 
 git clone --depth 1 --branch "$OPENJPEG_TAG" https://github.com/uclouvain/openjpeg.git "$OPENJPEG_SOURCE"
 OPENJPEG_COMMIT="$(git -C "$OPENJPEG_SOURCE" rev-parse HEAD)"
+if [[ "$OPENJPEG_COMMIT" != "$OPENJPEG_EXPECTED_COMMIT" ]]; then
+  echo "OpenJPEG source pin mismatch: expected $OPENJPEG_EXPECTED_COMMIT, got $OPENJPEG_COMMIT" >&2
+  exit 1
+fi
 cmake -S "$OPENJPEG_SOURCE" -B "$OPENJPEG_BUILD" \
   -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
@@ -60,7 +70,7 @@ cp "$PNG_PREFIX/lib/libpng16.a" "$OUT/"
 cp "$OPENJPEG_PREFIX/lib/libopenjp2.a" "$OUT/"
 cp -a "$PNG_PREFIX/include/." "$OUT/include/libpng/"
 cp -a "$OPENJPEG_PREFIX/include/." "$OUT/include/openjpeg/"
-cp "$PNG_SOURCE/LICENSE.md" "$OUT/LICENSE-libpng.md"
+cp "$PNG_SOURCE/LICENSE" "$OUT/LICENSE-libpng"
 cp "$OPENJPEG_SOURCE/LICENSE" "$OUT/LICENSE-openjpeg"
 
 cat > "$OUT/build-manifest.txt" <<EOF
