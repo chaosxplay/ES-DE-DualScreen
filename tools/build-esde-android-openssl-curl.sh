@@ -5,6 +5,7 @@ OPENSSL_TAG="openssl-4.0.1"
 OPENSSL_EXPECTED_COMMIT="1e963a8680ec78ad2072792c7a1a71f3c530bd2e"
 CURL_ARCHIVE_SHA256="63fe2dc148ba0ceae89922ef838f7e5c946272c2e78b7c59fab4b79d3ce2b896"
 LIBGIT2_TAG="v1.9.4"
+LIBGIT2_EXPECTED_COMMIT="f7164261c9bc0a7e0ebf767c584e5192810a8b24"
 WORK_DIR="${RUNNER_TEMP:-/tmp}/esde-android-openssl-curl"
 OPENSSL_SOURCE="$WORK_DIR/openssl"
 OPENSSL_PREFIX="$WORK_DIR/openssl-prefix"
@@ -79,6 +80,10 @@ cmake --build "$CURL_BUILD" --parallel 2
 
 git clone --depth 1 --branch "$LIBGIT2_TAG" https://github.com/libgit2/libgit2.git "$LIBGIT2_SOURCE"
 LIBGIT2_COMMIT="$(git -C "$LIBGIT2_SOURCE" rev-parse HEAD)"
+if [[ "$LIBGIT2_COMMIT" != "$LIBGIT2_EXPECTED_COMMIT" ]]; then
+  echo "libgit2 source pin mismatch: expected $LIBGIT2_EXPECTED_COMMIT, got $LIBGIT2_COMMIT" >&2
+  exit 1
+fi
 
 cmake -S "$LIBGIT2_SOURCE" -B "$LIBGIT2_BUILD" \
   -G Ninja \
