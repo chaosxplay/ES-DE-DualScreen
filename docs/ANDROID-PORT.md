@@ -65,6 +65,12 @@ ANDROID_APPLICATION_ID="org.es_de.frontend"
 
 The planned standalone application ID for this project is `org.es_de.frontend.ds`. The build must override or patch this definition consistently with the Android manifest, Gradle namespace/applicationId, providers, and any package-sensitive integration code. It must not overwrite the official ES-DE installation.
 
+## Android native target shape
+
+The inspected `es-app/CMakeLists.txt` has a dedicated Android branch that builds the C++ application sources as a shared module target named `main` (`add_library(main MODULE ...)`), linking the ES-DE core, PDF converter, LunaSVG, and common Android libraries. This is not the desktop executable target. The source archive does not include the Android Gradle/manifest host that would load and manage this native module, nor the referenced Android SDL integration directory. A custom host must therefore be designed around the actual SDL Android lifecycle and the CMake `main` shared-module output; it should not assume that wrapping a desktop executable in JNI is sufficient.
+
+The C++ `main.cpp` includes SDL's main header and calls Android platform helpers during startup, including storage-state checks, resource/font/locale setup, and touch-overlay initialization. The host and platform implementation must satisfy those expectations or provide compatible replacements.
+
 ## Functional implications
 
 ### Android host and APK assembly
