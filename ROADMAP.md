@@ -24,6 +24,7 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 - [ ] Resolve the remaining Android FFmpeg, FreeImage, and pugixml version/build provenance gaps.
 - [x] Build a maintained FreeImage 3.19.29 alternate candidate and verify its arm64 ELF dependencies; retain the exact ES-DE 3.5.0 FreeImage version as unresolved.
 - [x] Build the six FFmpeg 8.1.1 shared-library candidates for arm64-v8a; retain the exact ES-DE Android FFmpeg version as unresolved.
+- [x] Build GNU gettext 1.0/libintl and libiconv 1.19 as arm64-v8a shared-library candidates.
 - [x] Build LunaSVG 3.5.0 and rlottie 0.2 as arm64-v8a static libraries from the pinned source archive in GitHub Actions.
 - [x] Build pugixml 1.15 as an arm64-v8a candidate; retain the unresolved question of whether it is the exact v3.5.0 Android pin.
 - [x] Build FreeType 2.14.3 as an arm64-v8a shared-library candidate.
