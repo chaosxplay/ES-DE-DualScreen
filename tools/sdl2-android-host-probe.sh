@@ -60,6 +60,11 @@ text = text.replace(
     1,
 )
 path.write_text(text, encoding="utf-8")
+
+manifest = path.parent / "src/main/AndroidManifest.xml"
+manifest_text = manifest.read_text(encoding="utf-8")
+manifest_text = manifest_text.replace('android:name="SDLActivity"', 'android:name="org.libsdl.app.SDLActivity"', 1)
+manifest.write_text(manifest_text, encoding="utf-8")
 PY
 
 cat > "$PROJECT_DIR/app/jni/src/Android.mk" <<'EOF'
