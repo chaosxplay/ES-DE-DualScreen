@@ -14,7 +14,8 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 
 ## M1 — Android build feasibility
 
-- [ ] Inventory all Android-specific files referenced by the ES-DE 3.5.0 CMake configuration.
+- [x] Inventory all Android-specific files referenced by the ES-DE 3.5.0 CMake configuration.
+- [x] Add a reproducible Python source-archive audit tool and a manually triggered GitHub Actions audit workflow.
 - [ ] Identify the exact required SDL, FFmpeg, FreeImage, font, image, and other native dependencies and their supported versions/ABIs.
 - [ ] Determine which inputs can be built from public source and which may be obtained as redistributable binaries.
 - [ ] Create a pinned GitHub Actions toolchain workflow.
