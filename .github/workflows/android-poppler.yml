@@ -1,0 +1,87 @@
+name: Build Poppler Android Candidate
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-poppler.yml"
+      - "tools/build-esde-android-poppler.sh"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: android-poppler-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Poppler 26.06.0 for arm64-v8a
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download FreeType candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: freetype-2.14.3-android-arm64-candidate
+          run-id: 47540812288
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-poppler-deps/freetype
+
+      - name: Download libjpeg-turbo candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: libjpeg-turbo-3.1.4.1-android-arm64-candidate
+          run-id: 47543910516
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-poppler-deps/libjpeg
+
+      - name: Download libpng and OpenJPEG candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: libpng-1.6.58-openjpeg-2.5.4-android-arm64-candidates
+          run-id: 47544280070
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-poppler-deps/png-openjpeg
+
+      - name: Download libtiff candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: libtiff-4.7.1-android-arm64-candidate
+          run-id: 47544553992
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-poppler-deps/libtiff
+
+      - name: Install Android SDK, NDK, and CMake
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$SDK_ROOT" ]]; then
+            echo "Android SDK is not preinstalled on this runner." >&2
+            exit 1
+          fi
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Could not find Android sdkmanager." >&2
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "ndk;25.2.9519653" "cmake;3.28.1"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/25.2.9519653" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmake/3.28.1/bin" >> "$GITHUB_PATH"
+
+      - name: Build Poppler candidate
+        run: bash tools/build-esde-android-poppler.sh
+
+      - name: Upload Poppler library, headers, and license
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: poppler-26.06.0-android-arm64-candidate
+          path: dependency-output-poppler/*
+          if-no-files-found: error
+          retention-days: 14
