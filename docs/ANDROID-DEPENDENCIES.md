@@ -1,0 +1,92 @@
+# ES-DE 3.5.0 Android native dependency inventory
+
+## Evidence and scope
+
+This inventory combines two directly inspected sources:
+
+1. The supplied ES-DE 3.5.0 source archive, especially the Android branches in the root `CMakeLists.txt`, `es-app/CMakeLists.txt`, and `external/CMakeLists.txt`.
+2. The official ES-DE 3.5.0 / 3.5.0-65 release notes, which explicitly list several Android dependency versions.
+
+The source archive contains the CMake references and the in-tree LunaSVG/rlottie source, but omits the Android ABI libraries and most Android dependency source directories. A version stated in the release notes is a strong version candidate for the matching release; it is not a substitute for checking the actual binary/source artifact checksum and ABI.
+
+## Direct Android link inputs
+
+The Android branch of the source CMake configuration directly links the following files from `android/libs/${ANDROID_CPU_ARCH}/`:
+
+| Artifact | Release-note version evidence | Status |
+|---|---|---|
+| `libavcodec.so` | No Android FFmpeg version stated | Version unresolved |
+| `libavfilter.so` | No Android FFmpeg version stated | Version unresolved |
+| `libavformat.so` | No Android FFmpeg version stated | Version unresolved |
+| `libavutil.so` | No Android FFmpeg version stated | Version unresolved |
+| `libswresample.so` | No Android FFmpeg version stated | Version unresolved |
+| `libswscale.so` | No Android FFmpeg version stated | Version unresolved |
+| `libcurl.so` | curl 8.20.0 | Candidate pinned |
+| `libcrypto.so` | OpenSSL 4.0.1 | Candidate pinned |
+| `libfreeimage.so` | No FreeImage version stated | Version unresolved |
+| `libfreetype.so` | FreeType 2.14.3 | Candidate pinned |
+| `libgit2.so` | libgit2 1.9.4 | Candidate pinned |
+| `libharfbuzz.so` | HarfBuzz 14.2.1 | Candidate pinned |
+| `libicudata.a` | ICU 78.3 | Candidate pinned |
+| `libicui18n.a` | ICU 78.3 | Candidate pinned |
+| `libicuuc.a` | ICU 78.3 | Candidate pinned |
+| `libintl.so` | gettext/libintl 1.0 | Candidate pinned |
+| `libjpeg.so` | libjpeg-turbo 3.1.4.1 | Candidate pinned |
+| `libpoppler.so` | Poppler 26.06.0 | Candidate pinned |
+| `libpugixml.a` | No exact Android version stated for this tag | Version unresolved |
+| `libSDL2.so` | SDL 2.30.7 | Candidate pinned |
+| `libssl.so` | OpenSSL 4.0.1 | Candidate pinned |
+
+The source also expects generated static archives:
+
+- `android_${ANDROID_ABI}/liblunasvg.a`
+- `android_${ANDROID_ABI}/librlottie.a`
+
+The public source archive builds these from the included subprojects in `external/CMakeLists.txt`:
+
+- LunaSVG: version 3.5.0, declared directly in its CMake project.
+- rlottie: version 0.2, declared directly in its CMake project.
+
+The Android include list additionally expects source/header directories for curl, FFmpeg-kit, FreeImage, FreeType, gettext, HarfBuzz, ICU, libgit2, pugixml, and SDL Android. Those directories are absent from the supplied archive.
+
+## Additional Android dependency versions named in the 3.5.0 release notes
+
+The official release notes list these Android dependency updates:
+
+| Component | Version listed |
+|---|---:|
+| libiconv | 1.19 |
+| gettext/libintl | 1.0 |
+| ICU | 78.3 |
+| libpng | 1.6.58 |
+| libjpeg-turbo | 3.1.4.1 |
+| LibTIFF | 4.7.1 |
+| OpenJPEG | 2.5.4 |
+| HarfBuzz | 14.2.1 |
+| FreeType | 2.14.3 |
+| Poppler | 26.06.0 |
+| OpenSSL | 4.0.1 |
+| curl | 8.20.0 |
+| libgit2 | 1.9.4 |
+
+Some of these are likely transitive or statically linked components of FreeImage/Poppler rather than standalone files in the CMake link list. The release notes do not specify their exact link arrangement, so the build must verify the actual dependency graph rather than create extra shared libraries by assumption.
+
+The release notes mention FFmpeg 8.1.1 for macOS and Windows, but do not explicitly state an Android FFmpeg version. Do not silently apply the desktop version to Android.
+
+The previous release notes explicitly mentioned pugixml 1.15, but the 3.5.0 Android dependency update list does not restate a pugixml version. Treat 1.15 as historical evidence only, not a verified 3.5.0 Android pin.
+
+## Build strategy implications
+
+1. Preserve the known-good SDL 2.30.7 baseline.
+2. Build LunaSVG 3.5.0 and rlottie 0.2 from the public source archive using the existing Android CMake output layout.
+3. For dependencies with explicit Android versions above, fetch and build those exact upstream releases where their build systems support Android.
+4. Do not guess the Android FFmpeg, FreeImage, or pugixml versions. Locate their original build recipe or select a documented compatible version and validate it against ES-DE.
+5. Verify the license and redistribution conditions of every fetched source and binary before publishing it in this public repository or APK.
+6. Prefer a reproducible dependency build manifest with source URL, tag/commit, checksum, build options, ABI, and resulting artifact checksum.
+7. Link dependencies through imported CMake targets where possible, rather than relying on undocumented files copied into hard-coded directories.
+
+## References
+
+- ES-DE 3.5.0 release notes: https://git.es-de.org/application/es-de-frontend/releases
+- ES-DE 3.5.0 source archive and Android CMake paths: supplied archive recorded in `SOURCES.md`
+- SDL 2.30.7: https://github.com/libsdl-org/SDL/tree/release-2.30.7
