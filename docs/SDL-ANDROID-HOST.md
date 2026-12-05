@@ -1,0 +1,89 @@
+# SDL2 Android host investigation
+
+## Verified SDL baseline
+
+The ES-DE 3.5.0 release notes identify **SDL 2.30.7** as the SDL version updated for Android. This project therefore pins the SDL Android host investigation to:
+
+- Repository: https://github.com/libsdl-org/SDL
+- Tag: `release-2.30.7`
+- Tag commit: `9519b9916cd29a14587af0507292f2bd31dd5752`
+- Official SDL Android project template: `android-project/`
+
+This is a compatibility baseline derived from the ES-DE 3.5.0 release notes, not a claim that the missing ES-DE Android project used every file from this template unchanged.
+
+## What the SDL 2.30.7 template confirms
+
+The tagged SDL source contains an Android Gradle project and Java/JNI bridge. Its `SDLActivity`:
+
+1. loads native libraries in this order: `SDL2`, then `main`;
+2. invokes the native entry point `SDL_main`;
+3. owns SDL's Android Activity lifecycle and dispatches Android events into SDL.
+
+The tagged template's build settings are:
+
+| Setting | SDL 2.30.7 template |
+|---|---|
+| Android Gradle Plugin | 8.1.1 |
+| Gradle wrapper | 8.1.1 |
+| Compile SDK | 34 |
+| Target SDK | 34 |
+| Minimum SDK | 19 |
+| Default build mechanism | ndk-build |
+| Default ABI filters | armeabi-v7a, arm64-v8a, x86, x86_64 |
+
+These are template defaults only. The final combined application must reconcile them with the pinned Companion project, which has its own newer Gradle/AGP, Kotlin, SDK and minimum-SDK requirements. Do not copy the SDL template's root Gradle files wholesale into the final multi-module build.
+
+## Relationship to the ES-DE CMake target
+
+The supplied ES-DE 3.5.0 source has an Android-specific target:
+
+```cmake
+add_library(main MODULE ${ES_SOURCES} ${ES_HEADERS})
+```
+
+It links against a prebuilt `libSDL2.so` under `android/libs/${ANDROID_CPU_ARCH}/`. The CMake include path also expects `external/SDL_Android`.
+
+SDL's Java host expects a native library named `libmain.so` and loads it after `libSDL2.so`. The naming and load order are compatible in principle, but the Android packaging details still need verification.
+
+**Important packaging issue:** Android's Gradle external-native-build documentation says shared libraries are packaged by default. CMake distinguishes `SHARED` from `MODULE` library targets. Before wiring the ES-DE target to Gradle, the project must verify whether the existing `MODULE` target is packaged by the selected Android Gradle Plugin. The likely integration patch is to build the Android `main` target as `SHARED`, while preserving the `libmain.so` name expected by SDLActivity. This must be tested rather than assumed.
+
+## Host integration decision
+
+The intended final arrangement is:
+
+- one Android application module and one application ID: `org.es_de.frontend.ds`;
+- an ES-DE Activity derived from SDL 2.30.7's `SDLActivity`;
+- SDL Java support classes from the pinned public SDL source;
+- native SDL2 built for the selected ABI;
+- ES-DE's native `main` shared library loaded by SDLActivity;
+- Companion exposed as another Activity/screen in the same APK.
+
+The SDL Activity is the native frontend host, not a second application. Companion can be another Activity in the same package. Multi-display placement and task/lifecycle coordination will be implemented above the SDL host; SDLActivity itself does not provide the complete dual-display policy.
+
+## Smoke-test scope
+
+The `SDL2 Android Host Probe` workflow builds a small test APK from the official SDL 2.30.7 Android template and a minimal native `SDL_main` implementation. It is intentionally **not** an ES-DE build and does not validate the missing ES-DE platform layer or third-party dependencies.
+
+The probe verifies only that:
+
+- the pinned SDL Java/JNI host can be built with the cloud Android toolchain;
+- SDL2 and a `main` native module can be packaged into an APK;
+- the resulting package ID can be set to the project's intended ID.
+
+A passing probe reduces host/toolchain uncertainty but does not mean ES-DE has compiled or launched.
+
+## Remaining blockers before a real ES-DE APK
+
+1. Recover or independently implement the missing Android-only ES-DE source files, including `PlatformUtilAndroid.*` and `InputOverlay.*`.
+2. Reconstruct the full Android native dependency set from pinned, redistributable sources or approved build artifacts.
+3. Produce the exact include and ABI library layout expected by the ES-DE CMake configuration, or patch the build to use imported CMake targets cleanly.
+4. Reconcile the ES-DE native target type and the final Gradle packaging configuration.
+5. Reconcile SDL 2.30.7 host Java classes with the Companion module's Gradle/manifest/application requirements.
+6. Verify the result on an actual AYN Thor.
+
+## References
+
+- ES-DE 3.5.0 release notes: https://git.es-de.org/application/es-de-frontend/releases
+- SDL 2.30.7 Android README: https://github.com/libsdl-org/SDL/blob/release-2.30.7/docs/README-android.md
+- SDL 2.30.7 Android host: https://github.com/libsdl-org/SDL/tree/release-2.30.7/android-project
+- Android external native build packaging: https://developer.android.com/studio/projects/gradle-external-native-builds
