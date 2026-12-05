@@ -90,3 +90,27 @@ The previous release notes explicitly mentioned pugixml 1.15, but the 3.5.0 Andr
 - ES-DE 3.5.0 release notes: https://git.es-de.org/application/es-de-frontend/releases
 - ES-DE 3.5.0 source archive and Android CMake paths: supplied archive recorded in `SOURCES.md`
 - SDL 2.30.7: https://github.com/libsdl-org/SDL/tree/release-2.30.7
+
+## First successful in-tree Android dependency build
+
+The cloud workflow `Build ES-DE Android In-Tree Dependencies` succeeded on 2026-12-05:
+
+- Workflow run: [run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540056623)
+- Project commit: `dc7b7c1252e6ca98e293a2a6bed871b530889b43`
+- Source archive: ES-DE `v3.5.0`; SHA-256 verified against `9dcff4fc296936000b1e05c6dfc353a24db2a5a5ad78a8c851541f1df5741bdd`
+- ABI: `arm64-v8a`
+- Android API: 29
+- NDK: 25.2.9519653
+- CMake: 3.22.1
+- Build type: Release; static libraries; rlottie threading and module support disabled
+
+Verified outputs:
+
+| Output | SHA-256 |
+|---|---|
+| `liblunasvg.a` | `dedafc4b5f4bd397c0f6f6f538d553a5e49f95a3d661311423711b198ecc00e1` |
+| `librlottie.a` | `f60a9fa37bb324d55930c52cac30f89f5aaf42e78ec008a8735d8afa95f204ea` |
+
+Artifact: [esde-android-in-tree-deps-arm64-v8a](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540056623/artifacts/15941237029), retained for 14 days.
+
+This proves that the two in-tree static dependencies can be rebuilt from the pinned public ES-DE source archive for arm64-v8a. It does **not** compile the ES-DE application or any of the missing Android third-party dependencies.
