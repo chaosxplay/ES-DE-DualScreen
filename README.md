@@ -49,7 +49,7 @@ Work will proceed in verifiable stages:
 6. Add native touch UI interaction while preserving the virtual input overlay.
 7. Build, test, and publish APK artifacts only after the workflow genuinely builds the application.
 
-Probe artifacts: [SDL2 Android Host Probe run #5](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47539651791) and [Android in-tree dependencies run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540056623), plus [pugixml candidate run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540558591) and [FreeType candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540812288), plus [HarfBuzz candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541088387) and [ICU candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541788977) (temporary artifact retention).
+Probe artifacts: [SDL2 Android Host Probe run #5](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47539651791) and [Android in-tree dependencies run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540056623), plus [pugixml candidate run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540558591) and [FreeType candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540812288), plus [HarfBuzz candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541088387) and [ICU candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541788977), plus [OpenSSL/curl candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47542766882) (temporary artifact retention).
 
 ## Build policy
 
