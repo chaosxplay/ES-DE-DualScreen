@@ -1,0 +1,60 @@
+name: Audit ES-DE Android source archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      esde_tag:
+        description: ES-DE source tag to audit
+        required: true
+        type: choice
+        options:
+          - v3.5.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: esde-source-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Inspect Android build inputs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download pinned ES-DE source archive
+        env:
+          ESDE_TAG: ${{ inputs.esde_tag }}
+        run: |
+          set -euo pipefail
+          URL="https://gitlab.com/es-de/emulationstation-de/-/archive/${ESDE_TAG}/emulationstation-de-${ESDE_TAG}.zip"
+          curl --fail --location --retry 3 --retry-delay 2 "$URL" --output /tmp/esde-source.zip
+          sha256sum /tmp/esde-source.zip | tee esde-source-sha256.txt
+
+      - name: Audit Android source and dependency inputs
+        run: |
+          set -euo pipefail
+          python3 tools/audit_esde_android_archive.py /tmp/esde-source.zip > esde-android-audit.json
+          python3 - <<'PY'
+          import json
+          report = json.load(open("esde-android-audit.json", encoding="utf-8"))
+          print(f"Archive entries: {report['archive_entries']}")
+          print(f"Checks: {report['android_input_checks']}")
+          print(f"Missing Android inputs: {report['missing_checks']}")
+          for item in report["checks"]:
+              if not item["present"]:
+                  print(f"::warning title=Missing Android input::{item['group']}: {item['path']}")
+          PY
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: esde-android-source-audit-${{ inputs.esde_tag }}
+          path: |
+            esde-android-audit.json
+            esde-source-sha256.txt
+          if-no-files-found: error
+          retention-days: 30
