@@ -21,8 +21,8 @@ The Android branch of the source CMake configuration directly links the followin
 | `libavutil.so` | No Android FFmpeg version stated | Version unresolved |
 | `libswresample.so` | No Android FFmpeg version stated | Version unresolved |
 | `libswscale.so` | No Android FFmpeg version stated | Version unresolved |
-| `libcurl.so` | curl 8.20.0 | Candidate pinned |
-| `libcrypto.so` | OpenSSL 4.0.1 | Candidate pinned |
+| `libcurl.so` | curl 8.20.0 | Built for arm64-v8a; candidate pending ES-DE integration |
+| `libcrypto.so` | OpenSSL 4.0.1 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libfreeimage.so` | No FreeImage version stated | Version unresolved |
 | `libfreetype.so` | FreeType 2.14.3 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libgit2.so` | libgit2 1.9.4 | Candidate pinned |
@@ -35,7 +35,7 @@ The Android branch of the source CMake configuration directly links the followin
 | `libpoppler.so` | Poppler 26.06.0 | Candidate pinned |
 | `libpugixml.a` | v1.15 is a candidate based on the previous release's dependency update; v3.5.0 does not restate the version | Candidate built; exact release pin still needs confirmation |
 | `libSDL2.so` | SDL 2.30.7 | Candidate pinned |
-| `libssl.so` | OpenSSL 4.0.1 | Candidate pinned |
+| `libssl.so` | OpenSSL 4.0.1 | Built for arm64-v8a; candidate pending ES-DE integration |
 
 The source also expects generated static archives:
 
@@ -186,3 +186,28 @@ ICU 78.3 was successfully cross-compiled for `arm64-v8a` in GitHub Actions. The 
 - Artifact: [icu-78.3-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541788977/artifacts/15940954935), retained for 14 days.
 
 The candidate includes ICU headers and the static data library. It has not yet been linked into ES-DE or exercised with ES-DE's locale/font initialization path.
+
+## OpenSSL 4.0.1 and curl 8.20.0 Android candidate build
+
+Both shared libraries were successfully built together for `arm64-v8a` in GitHub Actions. Curl was configured to use the just-built OpenSSL libraries:
+
+- Workflow: [OpenSSL/curl candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47542766882)
+- OpenSSL tag: `openssl-4.0.1`
+- OpenSSL source commit: `1e963a8680ec78ad2072792c7a1a71f3c530bd2e`
+- curl release archive: `curl-8.20.0.tar.xz`
+- curl release archive SHA-256: `63fe2dc148ba0ceae89922ef838f7e5c946272c2e78b7c59fab4b79d3ce2b896`
+- ABI: `arm64-v8a`
+- Android API: 29
+- NDK: 25.2.9519653
+- CMake: 3.22.1
+- Build profile: Release shared libraries; curl uses OpenSSL TLS; optional libpsl, SSH, GSSAPI, zlib, Brotli, and zstd integrations disabled.
+
+| Output | SHA-256 |
+|---|---|
+| `libssl.so` | `9369518b700d1a88bac6239c095be2ceac3f23b8280d3a02eba0e784cc17d91d` |
+| `libcrypto.so` | `0d7548e86149b1c2c6267b6ff297dcff3fcfdbc3aecc039a34cd1a3e6f07f863` |
+| `libcurl.so` | `37b5b1c38e8e46c3d07cdb726fad08c55364b65d964ae503905385b9327cec00` |
+
+Artifact: [openssl-4.0.1-curl-8.20.0-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47542766882/artifacts/15942620587), retained for 14 days.
+
+The build proves that these source versions can be cross-compiled and linked together. It does not yet verify ES-DE's runtime TLS trust-store configuration on Android, nor does it link these candidates into the ES-DE native target.
