@@ -16,16 +16,20 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 
 - [x] Inventory all Android-specific files referenced by the ES-DE 3.5.0 CMake configuration.
 - [x] Add a reproducible Python source-archive audit tool and a manually triggered GitHub Actions audit workflow.
-- [ ] Identify the exact required SDL, FFmpeg, FreeImage, font, image, and other native dependencies and their supported versions/ABIs.
+- [x] Identify the ES-DE 3.5.0 Android SDL baseline: SDL 2.30.7 (`release-2.30.7`).
+- [x] Document SDLActivity loading order, native entry point, template build versions, and the ES-DE target packaging question.
+- [x] Add a manually triggered GitHub Actions SDL2 Android host probe workflow.
+- [ ] Run the SDL2 host probe successfully and retain the APK/checksum artifact.
+- [ ] Identify exact required versions for FFmpeg, FreeImage, FreeType, gettext, HarfBuzz, ICU, libgit2, curl, OpenSSL, Poppler, JPEG, pugixml, LunaSVG, and rlottie.
 - [ ] Determine which inputs can be built from public source and which may be obtained as redistributable binaries.
-- [ ] Create a pinned GitHub Actions toolchain workflow.
+- [ ] Create the pinned full-application GitHub Actions toolchain workflow.
 - [ ] Produce a reproducible native build of the unmodified ES-DE core for Android.
 
 **Exit criteria:** CI builds the native core with pinned dependencies; build logs and dependency provenance are retained.
 
 ## M2 — Android host and platform layer
 
-- [ ] Design the Android application host and JNI boundary.
+- [ ] Design the final Android application host and JNI boundary around the validated SDL2 template.
 - [ ] Implement the Android platform functions required by the ES-DE core.
 - [ ] Implement lifecycle, storage/SAF permissions, input, media, and emulator launch integration as required by the inspected source.
 - [ ] Restore or replace Android touch virtual-input overlay functionality where required.
