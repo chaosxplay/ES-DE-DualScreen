@@ -69,4 +69,5 @@ The primary validation device is the AYN Thor dual-screen Android handheld. The 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Android port and source-gap notes](docs/ANDROID-PORT.md)
 - [Companion integration analysis](docs/COMPANION-INTEGRATION.md)
+- [Native touch investigation](docs/TOUCH-INPUT.md)
 - [Build strategy](docs/BUILD.md)
