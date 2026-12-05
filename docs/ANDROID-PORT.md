@@ -99,6 +99,8 @@ This virtual overlay is distinct from native touch interaction. The user's AYN T
 - Keep source notices and license files with imported components as required.
 - Do not place official APK payloads, private keys, credentials, or unlicensed binaries in this public repository.
 
+The available C++ call sites also expose the expected Android platform API names and `AndroidVariables` fields. See [Android platform API inventory](ANDROID-PLATFORM-API.md) for the symbol-by-symbol map used to design a compatible replacement.
+
 ## Required next investigation
 
 1. Identify the authorized origin and exact versions for the missing Android host and Android-only C++ files, if publicly available.
