@@ -33,7 +33,7 @@ The Android branch of the source CMake configuration directly links the followin
 | `libintl.so` | gettext/libintl 1.0 | Candidate pinned |
 | `libjpeg.so` | libjpeg-turbo 3.1.4.1 | Candidate pinned |
 | `libpoppler.so` | Poppler 26.06.0 | Candidate pinned |
-| `libpugixml.a` | No exact Android version stated for this tag | Version unresolved |
+| `libpugixml.a` | v1.15 is a candidate based on the previous release's dependency update; v3.5.0 does not restate the version | Candidate built; exact release pin still needs confirmation |
 | `libSDL2.so` | SDL 2.30.7 | Candidate pinned |
 | `libssl.so` | OpenSSL 4.0.1 | Candidate pinned |
 
@@ -114,3 +114,20 @@ Verified outputs:
 Artifact: [esde-android-in-tree-deps-arm64-v8a](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540056623/artifacts/15941237029), retained for 14 days.
 
 This proves that the two in-tree static dependencies can be rebuilt from the pinned public ES-DE source archive for arm64-v8a. It does **not** compile the ES-DE application or any of the missing Android third-party dependencies.
+
+## pugixml 1.15 Android candidate build
+
+A separate GitHub Actions workflow successfully built the upstream pugixml 1.15 static library for `arm64-v8a`:
+
+- Workflow: [pugixml candidate run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540558591)
+- Source tag: `v1.15`
+- Source commit: `ee86beb30e4973f5feffe3ce63bfa4fbadf72f38`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `25.2.9519653`
+- CMake: `3.22.1`
+- Output: `libpugixml.a`, `pugixml.hpp`, and `pugiconfig.hpp`
+- Library SHA-256: `9810f60221696f4abeddc8abdd739386510909ec2d9ebccf3f7ea78f0f1d836b`
+- Artifact: [pugixml-1.15-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540558591/artifacts/15941183234), retained for 14 days.
+
+This is a candidate, not yet an approved ES-DE 3.5.0 Android pin. The prior ES-DE 3.4.0 release notes listed pugixml 1.15, but the 3.5.0 release notes do not explicitly repeat that version. The 3.5.0 CMake package finder requires at least 1.09 on non-Windows desktop builds; the Android branch links the static archive directly. The candidate still needs to be linked into the real ES-DE Android target and runtime-tested.
