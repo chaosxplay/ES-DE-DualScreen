@@ -78,3 +78,130 @@ The C++ call site currently supplies only the boolean, not a display ID. Keep An
 3. Implement the Android side through JNI and the custom SDL host.
 4. Add unit tests for pure path/selection helpers and Android instrumentation tests for platform services.
 5. Verify startup, storage onboarding, resource copy, emulator launch, and return-from-game on AYN Thor.
+
+## Call-site-derived C++ signatures
+
+The following parameter and return types can now be inferred directly from the available C++ call sites. They are proposed replacement declarations, not recovered original declarations. The Android implementation is still absent, so ownership, threading, error-code conventions, and exact original signatures remain unverified.
+
+```cpp
+namespace AndroidVariables {
+    extern std::string sExternalDataDirectory;
+    extern std::string sInternalDataDirectory;
+    extern bool sHold;
+    extern bool sIsHomeApp;
+    extern std::string sROMDirectory;
+    extern bool sResetTouchOverlay;
+}
+
+namespace Utils::Platform::Android {
+    bool checkConfigurationNeeded();
+    void startConfigurator();
+    void setDataDirectories();
+    void setROMDirectory();
+
+    bool checkEmulatorInstalled(
+        const std::string& packageName,
+        const std::string& activityName);
+
+    int checkRACoreInstalled(
+        const std::string& packageName,
+        const std::string& coreFile);
+
+    int launchGame(
+        const std::string& packageName,
+        const std::string& activityName,
+        const std::string& action,
+        const std::string& category,
+        const std::string& mimeType,
+        const std::string& dataUri,
+        const std::string& startPath,
+        const std::string& romRaw,
+        const std::map<std::string, std::string>& stringExtras,
+        const std::map<std::string, std::string>& stringArrayExtras,
+        const std::map<std::string, std::string>& integerExtras,
+        const std::map<std::string, std::string>& booleanExtras,
+        const std::vector<std::string>& activityFlags,
+        bool launchOnOtherScreen);
+
+    std::string getInternalDirectory();
+    std::string getExternalDirectory();
+
+    void getInstalledApps(
+        std::vector<std::pair<std::string, std::string>>& appList,
+        bool gamesOnly,
+        bool importMediaAdditional);
+
+    bool checkNeedResourceCopy(const std::string& buildIdentifier);
+    void setupFontFiles();
+    void setupLocalizationFiles();
+    bool setupResources(const std::string& buildIdentifier);
+    bool getCreateSystemDirectories();
+    void printDeviceInfo();
+    std::pair<int, int> getWindowSize();
+
+    bool getBluetoothStatus();
+    int getWifiStatus();
+    int getCellularStatus();
+    std::pair<int, int> getBatteryStatus();
+
+    void onResume();
+}
+```
+
+### Return-value evidence and caveats
+
+- `checkConfigurationNeeded()`, `checkEmulatorInstalled()`, `checkNeedResourceCopy()`, and `getCreateSystemDirectories()` are used as boolean conditions.
+- `checkRACoreInstalled()` has observed caller handling for `1` (installed), `0` (not installed), `-1` (timeout), and `-2` (exception/unknown failure).
+- `setupResources()` is treated as an error flag: a true result logs a resource-copy failure.
+- `getWifiStatus()` is compared with `1`; `getCellularStatus()` is considered present at values greater than or equal to `1`.
+- `getBatteryStatus()` returns a pair. The caller treats `(-1, -1)` as no battery, first value `1` as charging, and second value as capacity.
+- `launchGame()` returns an integer, but the complete caller-side return-code handling must be inspected before assigning meanings to its values.
+- The `launchGame()` argument maps are `std::map<std::string, std::string>`; activity flags are `std::vector<std::string>`; the final `launchOnOtherScreen` argument is a bool.
+- The two booleans passed to `getInstalledApps()` are the game-only filter and the additional-media import option.
+
+## InputOverlay call-site contract
+
+The absent `InputOverlay.h/.cpp` is used by the Android and iOS branches. The available call sites establish this minimum surface:
+
+```cpp
+class InputOverlay {
+public:
+    enum class TriggerButtons {
+        TRIGGER_LEFT,
+        TRIGGER_RIGHT
+    };
+
+    static InputOverlay& getInstance();
+
+    void init();
+    void update(float deltaTime);
+    void render(const Transform4x4f& transform);
+
+    int getButtonId(
+        Uint32 eventType,
+        int fingerId,
+        float x,
+        float y,
+        bool* releasedButton = nullptr);
+
+    void createButtons();
+    void clearButtons();
+    void resetFadeTimer();
+    void unselectAllButtons();
+};
+```
+
+This is an inferred interface only. In particular, the original enum values, transform parameter form, SDL event type alias, internal button layout, rendering assets, and touch-ID lifetime rules are not available in the source archive.
+
+Observed behavior requirements:
+
+- `getButtonId()` is called for `SDL_FINGERDOWN`, `SDL_FINGERUP`, and `SDL_FINGERMOTION`.
+- `-2` is the caller-visible sentinel for a touch that is not handled by the overlay.
+- `releasedButton` is used during motion to synthesize a release when a finger leaves a pressed control.
+- Button IDs map to SDL controller button IDs, with custom left/right trigger IDs.
+- `init()` is called at startup and after returning from a game; it should therefore be safe to call more than once.
+- `createButtons()`, `clearButtons()`, and `resetFadeTimer()` are called by the Android/iOS touch-overlay settings UI.
+- `unselectAllButtons()` is called when the game importer blocks normal rendering/input, to avoid stuck virtual buttons.
+- `update()` and `render()` are called only while the existing `InputTouchOverlay` setting is enabled.
+
+A compatible replacement must preserve the virtual controller overlay separately from the new native UI touch path. Do not make the overlay's enabled state control whether normal ES-DE UI touch events are accepted.
