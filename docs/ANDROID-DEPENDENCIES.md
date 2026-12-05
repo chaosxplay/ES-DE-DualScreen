@@ -26,7 +26,7 @@ The Android branch of the source CMake configuration directly links the followin
 | `libfreeimage.so` | No FreeImage version stated | Version unresolved |
 | `libfreetype.so` | FreeType 2.14.3 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libgit2.so` | libgit2 1.9.4 | Candidate pinned |
-| `libharfbuzz.so` | HarfBuzz 14.2.1 | Candidate pinned |
+| `libharfbuzz.so` | HarfBuzz 14.2.1 | Built for arm64-v8a; candidate pending ES-DE integration |
 | `libicudata.a` | ICU 78.3 | Candidate pinned |
 | `libicui18n.a` | ICU 78.3 | Candidate pinned |
 | `libicuuc.a` | ICU 78.3 | Candidate pinned |
@@ -149,3 +149,21 @@ The FreeType 2.14.3 shared library and headers were successfully built twice in 
 - Artifact: [freetype-2.14.3-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540812288/artifacts/15941287317), retained for 14 days.
 
 The disabled optional integrations are a deliberate first build profile to avoid introducing unbuilt transitive dependencies. This candidate has not yet been linked into ES-DE; font loading and shaping must be tested with the final HarfBuzz configuration before it can be treated as the production library.
+
+## HarfBuzz 14.2.1 Android candidate build
+
+HarfBuzz 14.2.1 was successfully built as a shared library for `arm64-v8a` in GitHub Actions, with a second run verifying the pinned source commit:
+
+- Workflow: [HarfBuzz candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541088387)
+- Source tag: `14.2.1`
+- Source commit: `56feae4035bdd48f62ba2b8d8c16232d4d89b3a4`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `25.2.9519653`
+- CMake: `3.22.1`
+- Output: `libharfbuzz.so` and the source/generated headers
+- Build profile: Release shared library; ICU, FreeType, GLib, Graphite2, GObject, subset, raster, vector, GPU, and utilities disabled
+- Library SHA-256: `8be689789e12a0b1427667bf959cbab9647558991606be8b4054f07df0e97b0b`
+- Artifact: [harfbuzz-14.2.1-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541088387/artifacts/15942025006), retained for 14 days.
+
+ES-DE 3.5.0's `Font.cpp` uses HarfBuzz's core blob/face/font/buffer/shaping APIs and separately uses FreeType for glyph rasterization; no `hb-ft` bridge call was found in the inspected source. The candidate was therefore built without the HarfBuzz-FreeType integration. This still requires an end-to-end font and multilingual shaping test with the final ES-DE target.
