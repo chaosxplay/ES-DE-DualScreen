@@ -41,7 +41,7 @@ cmake -S "$PROBE_DIR" -B "$BUILD_DIR" \
   -DLUNASVG_BUILD_EXAMPLES=OFF \
   -DPLUTOVG_BUILD_EXAMPLES=OFF
 
-cmake --build "$BUILD_DIR" --parallel 2
+cmake --build "$BUILD_DIR" --target lunasvg rlottie --parallel 2
 
 LIB_DIR="$PROBE_DIR/android_$ABI"
 test -s "$LIB_DIR/liblunasvg.a"
