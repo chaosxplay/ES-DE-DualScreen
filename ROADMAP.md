@@ -23,6 +23,7 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 - [x] Inventory direct Android link artifacts and record dependency versions explicitly listed in the ES-DE 3.5.0 release notes.
 - [ ] Resolve the remaining Android FFmpeg, FreeImage, and pugixml version/build provenance gaps.
 - [x] Build LunaSVG 3.5.0 and rlottie 0.2 as arm64-v8a static libraries from the pinned source archive in GitHub Actions.
+- [x] Build pugixml 1.15 as an arm64-v8a candidate; retain the unresolved question of whether it is the exact v3.5.0 Android pin.
 - [ ] Determine which inputs can be built from public source and which may be obtained as redistributable binaries.
 - [ ] Create the pinned full-application GitHub Actions toolchain workflow.
 - [ ] Produce a reproducible native build of the unmodified ES-DE core for Android.
