@@ -205,3 +205,21 @@ Observed behavior requirements:
 - `update()` and `render()` are called only while the existing `InputTouchOverlay` setting is enabled.
 
 A compatible replacement must preserve the virtual controller overlay separately from the new native UI touch path. Do not make the overlay's enabled state control whether normal ES-DE UI touch events are accepted.
+
+## First implementation baseline: Android C++ platform bridge
+
+A clean-room Android platform bridge from the MIT-licensed ES-DE-Plus project has been adapted into:
+
+- `android-host/native/PlatformUtilAndroid.h`
+- `android-host/native/PlatformUtilAndroid.cpp`
+
+Source provenance and the retained MIT notice are recorded in `SOURCES.md` and `android-host/native/THIRD_PARTY_NOTICES.md`. The JNI export names were adapted from the ES-DE-Plus Activity package to this project's `org.esde.frontend.ds.EsdeActivity`.
+
+The adapted C++ implementation passed an NDK syntax-only compile against the supplied ES-DE 3.5.0 source headers and SDL 2.30.7 headers:
+
+- Workflow: [Android platform bridge compile check run #4](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593003288)
+- NDK: 27.2.12479018
+- Target: arm64-v8a, Android API 29
+- Result: C++ syntax check passed.
+
+**Important remaining work:** this is not yet a linked or runtime-tested implementation. The corresponding Java instance methods expected by the JNI bridge still need to be implemented in `EsdeActivity` (storage/configuration, resource copying, app discovery, intent launch, device status and lifecycle). The separate InputOverlay source is also still missing. The bridge's use of atomic state and lifecycle-event handling is an adaptation choice, not recovered official Android implementation detail.
