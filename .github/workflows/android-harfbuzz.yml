@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: android-harfbuzz-${{ github.ref }}
@@ -21,6 +22,22 @@ jobs:
     steps:
       - name: Check out project
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download FreeType candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: freetype-2.14.3-android-arm64-candidate
+          run-id: 47540812288
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-harfbuzz-deps/freetype
+
+      - name: Download ICU candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: icu-78.3-android-arm64-candidate
+          run-id: 47590158689
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-harfbuzz-deps/icu
 
       - name: Install Android SDK and NDK
         shell: bash
@@ -37,9 +54,9 @@ jobs:
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-34" "ndk;25.2.9519653" "cmake;3.22.1"
+          "$SDKMANAGER" "platforms;android-34" "ndk;27.2.12479018" "cmake;3.22.1"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/25.2.9519653" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
           echo "$SDK_ROOT/cmake/3.22.1/bin" >> "$GITHUB_PATH"
 
       - name: Build HarfBuzz candidate
