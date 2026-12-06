@@ -24,6 +24,22 @@ jobs:
       - name: Check out project
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
+      - name: Download FreeType headers
+        uses: actions/download-artifact@v4
+        with:
+          name: freetype-2.14.3-android-arm64-candidate
+          run-id: 47540812288
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-overlay-deps/freetype
+
+      - name: Download HarfBuzz headers
+        uses: actions/download-artifact@v4
+        with:
+          name: harfbuzz-14.2.1-android-arm64-candidate
+          run-id: 47590747660
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-overlay-deps/harfbuzz
+
       - name: Install Android SDK and NDK
         shell: bash
         run: |
