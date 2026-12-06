@@ -37,7 +37,7 @@ These are project starting points, not a claim that the components have already 
 
 The first real arm64-v8a ES-DE Android debug APK has now been built in GitHub Actions. The workflow staged the pinned ES-DE 3.5.0 source, compiled the Android platform bridge and virtual-input overlay into the real CMake target `main`, linked the current native dependency candidates, packaged SDL 2.30.7 and Android resources, and verified the APK package ID and native libraries.
 
-<badge color="success">First ES-DE Android APK built</badge>
+**Status: first ES-DE Android APK built**
 
 - [Full Android build run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47601964311)
 - [Debug APK artifact](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47601964311/artifacts/15967497265)
