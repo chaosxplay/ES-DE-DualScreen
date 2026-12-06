@@ -101,6 +101,7 @@ android {{
     defaultConfig {{
         minSdk = 29
         buildConfigField("String", "VERSION_NAME", "\\"{app_version}\\"")
+        buildConfigField("int", "VERSION_CODE", "1")
         buildConfigField("String", "UPSTREAM_VERSION", "\\"1.1.2\\"")
     }}
 
