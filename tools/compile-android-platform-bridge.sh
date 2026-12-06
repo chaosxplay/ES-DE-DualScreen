@@ -25,35 +25,6 @@ test -f "$SOURCE_DIR/es-core/src/Log.h"
 cp "$GITHUB_WORKSPACE/android-host/native/PlatformUtilAndroid.h" "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.h"
 cp "$GITHUB_WORKSPACE/android-host/native/PlatformUtilAndroid.cpp" "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.cpp"
 python3 "$GITHUB_WORKSPACE/tools/prepare-esde-android-overlay.py" "$SOURCE_DIR"
-cp "$GITHUB_WORKSPACE/android-host/native/InputOverlay.h" "$SOURCE_DIR/es-core/src/InputOverlay.h"
-cp "$GITHUB_WORKSPACE/android-host/native/InputOverlay.cpp" "$SOURCE_DIR/es-core/src/InputOverlay.cpp"
-
-python3 - "$SOURCE_DIR/CMakeLists.txt" "$SOURCE_DIR/es-core/CMakeLists.txt" <<'PY'
-from pathlib import Path
-import sys
-
-root = Path(sys.argv[1])
-text = root.read_text(encoding="utf-8")
-old = '    add_compile_definitions(ANDROID_APPLICATION_ID="org.es_de.frontend")'
-new = '''    if(NOT ANDROID_APPLICATION_ID)
-        set(ANDROID_APPLICATION_ID "org.es_de.frontend.ds")
-    endif()
-    add_compile_definitions(ANDROID_APPLICATION_ID="${ANDROID_APPLICATION_ID}")'''
-if text.count(old) != 1:
-    raise SystemExit("Expected one original ANDROID_APPLICATION_ID definition")
-root.write_text(text.replace(old, new), encoding="utf-8")
-
-core = Path(sys.argv[2])
-text = core.read_text(encoding="utf-8")
-old = '''    set(CORE_HEADERS ${CORE_HEADERS} ${CMAKE_CURRENT_SOURCE_DIR}/src/InputOverlay.cpp)
-    set(CORE_SOURCES ${CORE_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/PlatformUtilAndroid.cpp)'''
-new = '''    set(CORE_SOURCES ${CORE_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/InputOverlay.cpp)
-    set(CORE_SOURCES ${CORE_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/PlatformUtilAndroid.cpp)'''
-if text.count(old) != 1:
-    raise SystemExit("Expected one Android InputOverlay/PlatformUtilAndroid source block")
-core.write_text(text.replace(old, new), encoding="utf-8")
-PY
-
 git clone --depth 1 --branch "$SDL_TAG" https://github.com/libsdl-org/SDL.git "$SDL_DIR"
 test "$(git -C "$SDL_DIR" rev-parse HEAD)" = "$SDL_COMMIT"
 cp -a "$SDL_DIR/include/." "$INCLUDE_ROOT/SDL2/"
@@ -99,22 +70,6 @@ for source in \
     "$source"
 done
 
-"$CXX" \
-  --target=aarch64-linux-android$API \
-  --sysroot="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot" \
-  -std=c++17 -fPIC -fsyntax-only \
-  -D__ANDROID__ \
-  -DANDROID_APPLICATION_ID='"org.es_de.frontend.ds"' \
-  -I"$SOURCE_DIR/es-core/src" \
-  -I"$SOURCE_DIR/es-app/src" \
-  -I"$SOURCE_DIR/external/utfcpp/source" \
-  -I"$SOURCE_DIR/external/glm" \
-  -I"$SOURCE_DIR/external/pugixml/src" \
-  -I"$SOURCE_DIR/external/rapidjson/include" \
-  -I"$INCLUDE_ROOT" \
-  -I"$INCLUDE_ROOT/SDL2" \
-  "$SOURCE_DIR/es-core/src/InputOverlay.cpp"
-
 mkdir -p "$GITHUB_WORKSPACE/platform-bridge-compile-output"
 cat > "$GITHUB_WORKSPACE/platform-bridge-compile-output/compile-manifest.txt" <<EOF
 Source: ES-DE 3.5.0
@@ -123,8 +78,8 @@ SDL: 2.30.7 ($SDL_COMMIT)
 NDK: 27.2.12479018
 Android API: $API
 Target: arm64-v8a
-Files syntax-checked: PlatformUtilAndroid.cpp and InputOverlay.cpp
+Files syntax-checked: PlatformUtilAndroid.cpp, InputOverlayModel.cpp and InputOverlay.cpp
 JNI Activity package: org.esde.frontend.ds.EsdeActivity
 Result: Android platform bridge and touch overlay C++ syntax-only compiles passed; no ES-DE application link performed.
 EOF
-echo "PlatformUtilAndroid.cpp and InputOverlay.cpp syntax checks passed for arm64-v8a."
+echo "PlatformUtilAndroid.cpp and both touch-overlay translation units passed syntax checks for arm64-v8a."
