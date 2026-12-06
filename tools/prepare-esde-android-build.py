@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -90,6 +93,34 @@ def stage_headers(source: Path, artifacts: Path, sdl: Path) -> None:
     # is external/SDL_Android, so preserve that exact include layout.
     copy_contents(sdl / "include", ext / "SDL_Android" / "SDL2")
 
+def android_soname(library: Path) -> str:
+    ndk = os.environ.get("ANDROID_NDK_HOME")
+    if not ndk:
+        raise SystemExit("ANDROID_NDK_HOME is required to inspect native library SONAMEs")
+    readelf = (Path(ndk) / "toolchains" / "llvm" / "prebuilt" /
+               "linux-x86_64" / "bin" / "llvm-readelf")
+    if not readelf.is_file():
+        raise SystemExit(f"NDK llvm-readelf not found: {readelf}")
+    result = subprocess.run([str(readelf), "-d", str(library)], check=True,
+                            capture_output=True, text=True)
+    match = re.search(r"Library soname: \\[([^]]+)\\]", result.stdout)
+    if not match:
+        raise SystemExit(f"{library.name}: ELF SONAME is missing")
+    soname = match.group(1)
+    if Path(soname).name != soname:
+        raise SystemExit(f"{library.name}: unsafe non-basename SONAME: {soname}")
+    return soname
+
+def stage_runtime_library(source: Path, destination_dir: Path) -> None:
+    soname = android_soname(source)
+    destination = destination_dir / soname
+    if destination.exists():
+        if hashlib.sha256(destination.read_bytes()).digest() != hashlib.sha256(source.read_bytes()).digest():
+            raise SystemExit(f"Conflicting native libraries claim SONAME {soname}")
+        return
+    copy_file(source, destination)
+    print(f"Runtime library: {source.name} -> {soname}")
+
 def stage_libraries(source: Path, artifacts: Path) -> None:
     abi_root = artifacts / "abi" / "lib" / "arm64-v8a"
     if not abi_root.is_dir():
@@ -109,8 +140,11 @@ def stage_libraries(source: Path, artifacts: Path) -> None:
             # libmain.so in the audit bundle is the SDL probe, not ES-DE.
             if library.name in {"libmain.so", "libc++_shared.so"}:
                 continue
+            # Keep the upstream CMake link filename, but package the ELF under
+            # its exact DT_SONAME. Android's linker resolves DT_NEEDED names
+            # case-sensitively (e.g. libFreeImage.so != libfreeimage.so).
             copy_file(library, cmake_libs / library.name)
-            copy_file(library, jni_libs / library.name)
+            stage_runtime_library(library, jni_libs)
         elif library.suffix == ".a":
             # LunaSVG and rlottie are built from the pinned in-tree source by CMake.
             if library.name in {"liblunasvg.a", "librlottie.a"}:
@@ -119,8 +153,9 @@ def stage_libraries(source: Path, artifacts: Path) -> None:
 
     # The PDF converter needs the C++ wrapper in addition to Poppler itself.
     for name in ("libpoppler.so", "libpoppler-cpp.so"):
-        copy_file(artifacts / "poppler" / name, cmake_libs / name)
-        copy_file(artifacts / "poppler" / name, jni_libs / name)
+        poppler_library = artifacts / "poppler" / name
+        copy_file(poppler_library, cmake_libs / name)
+        stage_runtime_library(poppler_library, jni_libs)
 
     expected = [
         "libavcodec.so", "libavfilter.so", "libavformat.so", "libavutil.so",
