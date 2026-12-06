@@ -54,9 +54,19 @@ jobs:
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.28.1"
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          CMAKE_ARCHIVE="$RUNNER_TEMP/cmake-3.28.1-linux-x86_64.tar.gz"
+          CMAKE_HASHES="$RUNNER_TEMP/cmake-3.28.1-SHA-256.txt"
+          curl --fail --location --retry 4 --retry-delay 3 https://cmake.org/files/v3.28/cmake-3.28.1-linux-x86_64.tar.gz --output "$CMAKE_ARCHIVE"
+          curl --fail --location --retry 4 --retry-delay 3 https://cmake.org/files/v3.28/cmake-3.28.1-SHA-256.txt --output "$CMAKE_HASHES"
+          CMAKE_SHA="$(grep 'cmake-3.28.1-linux-x86_64.tar.gz' "$CMAKE_HASHES" | awk '{print $1}')"
+          test -n "$CMAKE_SHA"
+          printf '%s  %s\n' "$CMAKE_SHA" "$CMAKE_ARCHIVE" | sha256sum --check -
+          tar -xzf "$CMAKE_ARCHIVE" -C "$RUNNER_TEMP"
+          mkdir -p "$SDK_ROOT/cmake"
+          mv "$RUNNER_TEMP/cmake-3.28.1-linux-x86_64" "$SDK_ROOT/cmake/3.28.1"
           echo "$SDK_ROOT/cmake/3.28.1/bin" >> "$GITHUB_PATH"
           echo "CMAKE_BUILD_PARALLEL_LEVEL=2" >> "$GITHUB_ENV"
 
