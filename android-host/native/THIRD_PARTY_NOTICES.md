@@ -9,7 +9,7 @@ Files:
 Source: https://github.com/sayenah/ES-DE-Plus
 Pinned commit: ab78beb80bdcfc56c4ec9f9f052f95216fe6da08
 
-The bridge is adapted for this project's SDL Activity class and JNI package. It has not yet been compiled against the supplied ES-DE 3.5.0 source archive. Preserve the upstream copyright and permission notice below.
+The bridge is adapted for this project's SDL Activity class and JNI package. Its C++ translation unit has passed an Android NDK syntax-only compile against the supplied ES-DE 3.5.0 source archive and pinned SDL 2.30.7 headers. This is not a native link or runtime validation. Preserve the upstream copyright and permission notice below.
 
 Copyright (c) 2024-2026 Northwestern Software AB
 Copyright (c) 2020-2024 Leon Styhre
