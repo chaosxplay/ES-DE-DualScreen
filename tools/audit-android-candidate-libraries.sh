@@ -30,6 +30,17 @@ copy_lib() {
 
 copy_lib "$ARTIFACT_ROOT/in-tree" "liblunasvg.a"
 copy_lib "$ARTIFACT_ROOT/in-tree" "librlottie.a"
+copy_lib "$ARTIFACT_ROOT/freeimage" "libfreeimage.so"
+copy_lib "$ARTIFACT_ROOT/ffmpeg" "libavcodec.so"
+copy_lib "$ARTIFACT_ROOT/ffmpeg" "libavfilter.so"
+copy_lib "$ARTIFACT_ROOT/ffmpeg" "libavformat.so"
+copy_lib "$ARTIFACT_ROOT/ffmpeg" "libavutil.so"
+copy_lib "$ARTIFACT_ROOT/ffmpeg" "libswresample.so"
+copy_lib "$ARTIFACT_ROOT/ffmpeg" "libswscale.so"
+copy_lib "$ARTIFACT_ROOT/gettext" "libintl.so"
+copy_lib "$ARTIFACT_ROOT/gettext" "libiconv.so"
+copy_lib "$ARTIFACT_ROOT/gettext" "libcharset.so"
+copy_lib "$ARTIFACT_ROOT/poppler" "libpoppler.so"
 copy_lib "$ARTIFACT_ROOT/pugixml" "libpugixml.a"
 copy_lib "$ARTIFACT_ROOT/freetype" "libfreetype.so"
 copy_lib "$ARTIFACT_ROOT/harfbuzz" "libharfbuzz.so"
@@ -113,7 +124,7 @@ fi
 
 cat > "$OUT/audit-summary.txt" <<EOF
 ABI: $ABI
-NDK: 25.2.9519653
+NDK: 27.2.12479018 (audit toolchain; some candidate libraries were built with r25)
 Android API baseline: 29
 Shared libraries inspected: $(find "$LIB_DIR" -maxdepth 1 -type f -name '*.so' | wc -l)
 Static libraries inspected: $(find "$LIB_DIR" -maxdepth 1 -type f -name '*.a' | wc -l)
