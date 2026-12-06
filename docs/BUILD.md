@@ -16,9 +16,9 @@ The APK is a build milestone, not a release or a hardware-validated application.
 - Pinned JDK version compatible with the selected Android Gradle Plugin.
 - Pinned Android SDK platform/build-tools versions.
 - Pinned NDK and CMake versions.
-- Explicit ABI configuration, initially targeting the AYN Thor's supported Android ABI after device/build verification.
+- Explicit ABI configuration; the first successful build targets arm64-v8a. AYN Thor runtime compatibility still needs device verification.
 - Dependency caching keyed by Gradle files, CMake configuration, NDK version, and dependency lock/provenance data.
-- Manual workflow dispatch for full builds during early development.
+- Manual workflow dispatch plus path-filtered push triggers for changes to the full Android build inputs.
 - Upload APKs and relevant build logs as workflow artifacts.
 - Do not store signing keys or passwords in the repository. Release signing, if needed, must use protected GitHub secrets and a documented release process.
 
@@ -27,13 +27,13 @@ The APK is a build milestone, not a release or a hardware-validated application.
 1. **Toolchain validation:** verify JDK, Gradle, SDK, NDK, and CMake versions.
 2. **Dependency acquisition/build:** fetch only pinned and license-reviewed sources or redistributable artifacts.
 3. **Native build:** compile the ES-DE core and Android platform layer for the selected ABI.
-4. **APK assembly:** package native libraries, Android host, resources, and integrated Companion module.
+4. **APK assembly:** package native libraries, Android host and resources. Companion integration remains a separate pending stage.
 5. **Verification:** inspect APK contents, package ID, ABI, manifest, and signing state; run available automated tests.
 6. **Artifact publication:** upload a debug/test APK for device validation. Publish a release only after licensing and device testing.
 
 ## Trigger policy
 
-Initially use `workflow_dispatch` for full builds. Add pull-request or push validation only after a fast, meaningful validation job exists. Avoid rebuilding large native dependencies for documentation-only changes.
+The full build currently supports `workflow_dispatch` and a path-filtered push trigger for the Android host/staging inputs. Dependency builds are pinned to retained CI artifacts, avoiding repeated native dependency compilation on every application build. Documentation-only changes do not trigger the full APK workflow.
 
 ## Reproducibility
 
