@@ -46,6 +46,8 @@ CXX="$TOOLCHAIN/aarch64-linux-android$API-clang++"
   -I"$INCLUDE_ROOT/SDL2" \
   -I"$ARTIFACT_ROOT/freetype/include" \
   -I"$ARTIFACT_ROOT/harfbuzz/include/harfbuzz" \
+  -I"$ARTIFACT_ROOT/gettext/include/intl" \
+  -I"$ARTIFACT_ROOT/gettext/include/iconv" \
   "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.cpp"
 
 for source in \
@@ -67,6 +69,8 @@ for source in \
     -I"$INCLUDE_ROOT/SDL2" \
     -I"$ARTIFACT_ROOT/freetype/include" \
     -I"$ARTIFACT_ROOT/harfbuzz/include/harfbuzz" \
+  -I"$ARTIFACT_ROOT/gettext/include/intl" \
+  -I"$ARTIFACT_ROOT/gettext/include/iconv" \
     "$source"
 done
 
