@@ -109,3 +109,26 @@ The available C++ call sites also expose the expected Android platform API names
 4. Inspect the pinned public Companion source's Gradle configuration, manifest, providers, services, and package assumptions.
 5. Design the new Android host and JNI boundary around the actual ES-DE entry points.
 6. Only after the above, add the first real Android CI workflow.
+
+## Project-owned Android host scaffold
+
+A project-owned host scaffold now exists under `android-host/`:
+
+- Gradle application namespace: `org.esde.frontend.ds`
+- Application ID: `org.es_de.frontend.ds`
+- Minimum API: 29
+- Current ABI: `arm64-v8a`
+- SDL Java host baseline: SDL 2.30.7
+- `EsdeActivity` extends SDLActivity and requests the SDL2 and main native modules.
+- `DualDisplayManager` enumerates active Android displays at runtime, persists the logical upper/lower mapping and layout choice, and uses `ActivityOptions.setLaunchDisplayId()` for display-targeted Activity launches.
+- `LauncherActivity` launches the ES-DE activity and a temporary secondary-screen placeholder.
+- `CompanionPlaceholderActivity` is explicitly temporary and must be replaced by the integrated Companion module.
+
+The host Java/manifest integration has been compiled successfully in GitHub Actions:
+
+- Workflow: [Dual-display host probe run #1](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591631518)
+- Artifact: [esde-dual-display-host-probe](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591631518/artifacts/15962737362)
+- Verified package: `org.es_de.frontend.ds`
+- Verified native payload: SDL2 and a test `libmain.so` for `arm64-v8a`.
+
+**Scope limitation:** the probe uses a tiny test `SDL_main`, not ES-DE's C++ sources. It proves that the host activities, manifest, SDL 2.30.7 template and Android packaging compile together. It does not prove that ES-DE's native module builds, that the two activities can be placed correctly on the AYN Thor, or that OEM task/focus policy will preserve both screens. The Companion placeholder is not the Companion application.
