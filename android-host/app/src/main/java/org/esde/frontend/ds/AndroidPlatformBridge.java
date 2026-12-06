@@ -376,7 +376,7 @@ final class AndroidPlatformBridge {
                     activity.startActivity(intent);
                 }
                 result.set(0);
-            } catch (ActivityNotFoundException | SecurityException | RuntimeException exception) {
+            } catch (RuntimeException exception) {
                 Log.e(TAG, "Android game launch failed", exception);
                 result.set(-1);
             } finally {
