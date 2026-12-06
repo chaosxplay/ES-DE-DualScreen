@@ -59,6 +59,8 @@ def merge_localized_strings(base_file: Path, localization_file: Path) -> None:
 
 
 def convert_manifest(manifest: Path) -> None:
+    ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+    ET.register_namespace("tools", "http://schemas.android.com/tools")
     tree = ET.parse(manifest)
     root = tree.getroot()
     application = root.find("application")
