@@ -437,3 +437,22 @@ HarfBuzz 14.2.1 was successfully built as a shared library for Android `arm64-v8
 | `libharfbuzz.so` | `627dcb350a6cd0cb823cc0213cb04075c78ccdfaa4d0735c27811c270646ef2a` |
 
 This candidate has not yet been linked into ES-DE or exercised with Chinese, Japanese, Arabic or other complex-script text rendering.
+
+## Expanded native candidate ABI and dependency audit
+
+After rebuilding Poppler, ICU and HarfBuzz with the current candidate set, the expanded audit workflow was rerun using the refreshed artifacts:
+
+- Workflow: [Android candidate audit run #10](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591202632)
+- Artifact: [android-arm64-candidate-abi-audit](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591202632/artifacts/15962318246)
+- ABI: `arm64-v8a`
+- Audit NDK: `27.2.12479018` (some candidates were independently built with NDK r25)
+- Android API baseline: 29
+- Shared libraries inspected: 21
+- Static libraries inspected: 9
+- All inspected ELF objects are AArch64.
+- All shared-library `DT_NEEDED` entries resolve to another included candidate library or an Android system library.
+- `missing-dependencies.txt` is empty.
+
+The audit set includes the SDL2 host probe libraries, FreeImage, all six FFmpeg libraries, OpenSSL, curl, libgit2, FreeType, HarfBuzz (with ICU and FreeType enabled), ICU static archives, gettext/libiconv/libcharset, Poppler, pugixml, libjpeg-turbo, libpng, OpenJPEG, LibTIFF, LunaSVG and rlottie.
+
+The artifact contains a per-library SHA-256 manifest and shared/static library reports. This verifies ABI architecture and direct dynamic dependency closure for the assembled candidate set. It does **not** prove that ES-DE links successfully against these exact candidates, that static link ordering is correct, or that the libraries behave correctly at runtime.
