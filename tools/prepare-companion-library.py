@@ -140,19 +140,96 @@ def patch_secondary_display_resolver(source_file: Path) -> None:
             Context.MODE_PRIVATE,
         ).getInt("esde_display_id", Display.INVALID_DISPLAY)
 
-        if (configuredEsdeDisplayId != Display.INVALID_DISPLAY &&
-            configuredEsdeDisplayId != currentDisplayId &&
-            configuredEsdeDisplayId in connectedDisplayIds
-        ) {
-            return configuredEsdeDisplayId
-        }
-
-        return pickSecondary(connectedDisplayIds, currentDisplayId)"""
+        return pickConfiguredSecondary(
+            connectedDisplayIds,
+            currentDisplayId,
+            configuredEsdeDisplayId,
+        )"""
     if source.count(old) != 1:
         raise SystemExit(
             "SecondaryDisplayResolver changed upstream; refusing unsafe display-mapping patch"
         )
-    source_file.write_text(source.replace(old, new, 1), encoding="utf-8")
+    source = source.replace(old, new, 1)
+    helper_anchor = """    internal fun pickSecondary(
+        displayIds: List<Int>,
+        currentId: Int,
+    ): Int? = displayIds.firstOrNull { it != currentId }"""
+    helper = helper_anchor + """
+
+    internal fun pickConfiguredSecondary(
+        displayIds: List<Int>,
+        currentId: Int,
+        configuredEsdeDisplayId: Int,
+    ): Int? {
+        return if (
+            configuredEsdeDisplayId != Display.INVALID_DISPLAY &&
+            configuredEsdeDisplayId != currentId &&
+            configuredEsdeDisplayId in displayIds
+        ) {
+            configuredEsdeDisplayId
+        } else {
+            pickSecondary(displayIds, currentId)
+        }
+    }"""
+    if source.count(helper_anchor) != 1:
+        raise SystemExit("Could not safely add pure display-role selection helper")
+    source = source.replace(helper_anchor, helper, 1)
+    source_file.write_text(source, encoding="utf-8")
+
+    # Add unit tests for the host-mapping preference while preserving upstream tests.
+    test_file = source_file.parents[5] / (
+        "src/test/java/com/esde/companion/data/apps/SecondaryDisplayResolverTest.kt"
+    )
+    test_source = test_file.read_text(encoding="utf-8")
+    test_anchor = """    @Test
+    fun `returns null for an empty display list`() {
+        assertNull(SecondaryDisplayResolver.pickSecondary(emptyList(), currentId = 1))
+    }
+}"""
+    test_replacement = """    @Test
+    fun `returns null for an empty display list`() {
+        assertNull(SecondaryDisplayResolver.pickSecondary(emptyList(), currentId = 1))
+    }
+
+    @Test
+    fun `prefers configured ES-DE display on a multi-display device`() {
+        assertEquals(
+            3,
+            SecondaryDisplayResolver.pickConfiguredSecondary(
+                listOf(1, 2, 3),
+                currentId = 2,
+                configuredEsdeDisplayId = 3,
+            ),
+        )
+    }
+
+    @Test
+    fun `falls back when configured ES-DE display is not connected`() {
+        assertEquals(
+            1,
+            SecondaryDisplayResolver.pickConfiguredSecondary(
+                listOf(1, 2, 3),
+                currentId = 2,
+                configuredEsdeDisplayId = 9,
+            ),
+        )
+    }
+
+    @Test
+    fun `falls back when configured ES-DE display equals current display`() {
+        assertEquals(
+            1,
+            SecondaryDisplayResolver.pickConfiguredSecondary(
+                listOf(1, 2, 3),
+                currentId = 2,
+                configuredEsdeDisplayId = 2,
+            ),
+        )
+    }
+}"""
+    if test_source.count(test_anchor) != 1:
+        raise SystemExit("Companion resolver unit-test baseline changed; refusing unsafe patch")
+    test_file.write_text(test_source.replace(test_anchor, test_replacement, 1), encoding="utf-8")
 
 
 def convert_manifest(manifest: Path) -> None:
