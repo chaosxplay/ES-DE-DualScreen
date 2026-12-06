@@ -31,9 +31,11 @@ def main() -> None:
     cmake = core / "CMakeLists.txt"
     replace_once(
         cmake,
-        "    set(CORE_SOURCES ${CORE_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/PlatformUtilAndroid.cpp)\n",
-        "    set(CORE_SOURCES ${CORE_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/PlatformUtilAndroid.cpp)\n"
-        "    set(CORE_SOURCES ${CORE_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/InputOverlayModel.cpp)\n",
+        "    set(CORE_HEADERS \${CORE_HEADERS} \${CMAKE_CURRENT_SOURCE_DIR}/src/InputOverlay.cpp)\n"
+        "    set(CORE_SOURCES \${CORE_SOURCES} \${CMAKE_CURRENT_SOURCE_DIR}/src/utils/PlatformUtilAndroid.cpp)\n",
+        "    set(CORE_SOURCES \${CORE_SOURCES} \${CMAKE_CURRENT_SOURCE_DIR}/src/InputOverlay.cpp)\n"
+        "    set(CORE_SOURCES \${CORE_SOURCES} \${CMAKE_CURRENT_SOURCE_DIR}/src/utils/PlatformUtilAndroid.cpp)\n"
+        "    set(CORE_SOURCES \${CORE_SOURCES} \${CMAKE_CURRENT_SOURCE_DIR}/src/InputOverlayModel.cpp)\n",
     )
 
     renderer_h = core / "src/renderers/Renderer.h"
