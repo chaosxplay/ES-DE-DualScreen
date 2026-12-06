@@ -11,6 +11,7 @@
 
 #if defined(__ANDROID__) || defined(__IOS__)
 
+#include <SDL2/SDL.h>
 #include <glm/mat4x4.hpp>
 
 #include <map>
