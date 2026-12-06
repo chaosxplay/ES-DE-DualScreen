@@ -54,7 +54,9 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 - [x] Implement the initial Java JNI method surface, storage onboarding, resource-copy hooks, app discovery, game intent launch and device-status queries; compile the tracked host and SDL test APKs in CI.
 - [ ] Runtime-validate the JNI calls, storage/resource installation and emulator launch behavior on Android; complete unimplemented app-discovery and RetroAchievements cases.
 - [ ] Implement lifecycle, storage/SAF permissions, input, media, and emulator launch integration as required by the inspected source.
-- [ ] Restore or replace Android touch virtual-input overlay functionality where required.
+- [x] Add the MIT Android virtual-input overlay/model and renderer geometry adapter; pass NDK syntax checks against the ES-DE 3.5.0 source headers.
+- [ ] Link and runtime-test the restored virtual-input overlay on AYN Thor.
+- [ ] Implement direct native touch UI interaction separately from the virtual-input overlay.
 - [ ] Build and launch a minimal ES-DE Android application.
 
 **Exit criteria:** ES-DE launches on an Android device and core navigation/input/game-launch paths work.
