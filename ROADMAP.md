@@ -26,6 +26,7 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 - [x] Build the six FFmpeg 8.1.1 shared-library candidates for arm64-v8a; retain the exact ES-DE Android FFmpeg version as unresolved.
 - [x] Build GNU gettext 1.0/libintl and libiconv 1.19 as arm64-v8a shared-library candidates.
 - [x] Build Poppler 26.06.0 as an arm64-v8a shared-library candidate; record GPL redistribution review as a release gate.
+- [x] Build ICU4C 78.3 static libraries and data for arm64-v8a.
 - [x] Build LunaSVG 3.5.0 and rlottie 0.2 as arm64-v8a static libraries from the pinned source archive in GitHub Actions.
 - [x] Build pugixml 1.15 as an arm64-v8a candidate; retain the unresolved question of whether it is the exact v3.5.0 Android pin.
 - [x] Build FreeType 2.14.3 as an arm64-v8a shared-library candidate.
