@@ -228,6 +228,20 @@ def main() -> None:
         shutil.rmtree(destination)
     copy_tree(staged_upstream / "app", destination)
 
+    # The host Application inherits CompanionApplication so its AppContainer and
+    # Coil singleton image loader are initialized exactly once for the shared process.
+    host_application = ROOT / "android-host/app/src/main/java/org/esde/frontend/ds/DualScreenApplication.java"
+    host_source = host_application.read_text(encoding="utf-8")
+    old_application = """import android.app.Application;
+
+public final class DualScreenApplication extends Application {"""
+    new_application = """import com.esde.companion.CompanionApplication;
+
+public final class DualScreenApplication extends CompanionApplication {"""
+    if host_source.count(old_application) != 1:
+        raise SystemExit("Could not safely adapt the host Application superclass")
+    host_application.write_text(host_source.replace(old_application, new_application, 1), encoding="utf-8")
+
     # Preserve the upstream MIT notice in the generated APK assets.
     license_file = staged_upstream / "LICENSE"
     if not license_file.is_file():
@@ -240,7 +254,7 @@ def main() -> None:
 
     # Add the library plugin alias to the pinned upstream version catalog.
     catalog_src = staged_upstream / "gradle/libs.versions.toml"
-    catalog_dest = destination.parents[1] / "gradle/libs.versions.toml"
+    catalog_dest = destination.parent / "gradle/libs.versions.toml"
     catalog_dest.parent.mkdir(parents=True, exist_ok=True)
     catalog = catalog_src.read_text(encoding="utf-8")
     if "android-library =" not in catalog:
