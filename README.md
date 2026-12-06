@@ -82,3 +82,5 @@ The primary validation device is the AYN Thor dual-screen Android handheld. The 
 - [Companion integration analysis](docs/COMPANION-INTEGRATION.md)
 - [Native touch investigation](docs/TOUCH-INPUT.md)
 - [Build strategy](docs/BUILD.md)
+
+Latest native dependency audit: [Expanded Android arm64 candidate ABI/dependency audit](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591202632) — 21 shared libraries and 9 static archives inspected; all AArch64 and no unresolved shared-library dependencies. This remains a dependency audit, not a full ES-DE build.
