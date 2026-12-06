@@ -40,8 +40,8 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 - [x] Build libtiff 4.7.1 as an arm64-v8a static-library candidate.
 - [x] Assemble current native candidates and verify AArch64 ELF architecture plus all shared-library DT_NEEDED dependencies.
 - [ ] Determine which inputs can be built from public source and which may be obtained as redistributable binaries.
-- [ ] Create the pinned full-application GitHub Actions toolchain workflow.
-- [ ] Produce a reproducible native build of the unmodified ES-DE core for Android.
+- [x] Create the pinned full-application GitHub Actions toolchain workflow for arm64-v8a.
+- [x] Produce a reproducible arm64-v8a build of the ES-DE 3.5.0 Android CMake target with the documented Android platform/overlay compatibility additions and pinned dependency candidates; package and verify a debug APK.
 
 **Exit criteria:** CI builds the native core with pinned dependencies; build logs and dependency provenance are retained.
 
@@ -49,15 +49,17 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 
 - [x] Add the project-owned Gradle/manifest/Activity host scaffold, runtime display-role manager and display mapping screen.
 - [x] Compile the tracked host Gradle project (Java-only probe) and separately compile it with the pinned SDL 2.30.7 native host template using a test native entry point.
-- [ ] Design and implement the production Android application host and JNI boundary around the validated SDL2 template.
+- [x] Add the buildable Android host and JNI boundary around the pinned SDL2 template and link it with the real ES-DE native module in the debug APK.
 - [x] Add an MIT-licensed clean-room Android C++ platform bridge adapted from ES-DE-Plus and syntax-check it against the ES-DE 3.5.0 headers with the Android NDK.
 - [x] Implement the initial Java JNI method surface, storage onboarding, resource-copy hooks, app discovery, game intent launch and device-status queries; compile the tracked host and SDL test APKs in CI.
 - [ ] Runtime-validate the JNI calls, storage/resource installation and emulator launch behavior on Android; complete unimplemented app-discovery and RetroAchievements cases.
 - [ ] Implement lifecycle, storage/SAF permissions, input, media, and emulator launch integration as required by the inspected source.
 - [x] Add the MIT Android virtual-input overlay/model and renderer geometry adapter; pass NDK syntax checks against the ES-DE 3.5.0 source headers.
-- [ ] Link and runtime-test the restored virtual-input overlay on AYN Thor.
+- [x] Link the restored virtual-input overlay into the real ES-DE Android native target and package it in the debug APK.
+- [ ] Runtime-test the restored virtual-input overlay on AYN Thor.
 - [ ] Implement direct native touch UI interaction separately from the virtual-input overlay.
-- [ ] Build and launch a minimal ES-DE Android application.
+- [x] Build a minimal ES-DE Android debug APK in GitHub Actions (arm64-v8a).
+- [ ] Install and launch the debug APK on AYN Thor; validate startup, resources, storage and basic navigation.
 
 **Exit criteria:** ES-DE launches on an Android device and core navigation/input/game-launch paths work.
 
