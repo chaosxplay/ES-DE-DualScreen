@@ -7,6 +7,7 @@ on:
       - ".github/workflows/android-full-build.yml"
       - "tools/prepare-esde-android-build.py"
       - "tools/prepare-esde-android-overlay.py"
+      - "tools/prepare-companion-library.py"
       - "android-host/**"
       - "docs/ANDROID-DEPENDENCIES.md"
 
@@ -33,10 +34,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle 9.5.0
         uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3
         with:
-          gradle-version: "8.9"
+          gradle-version: "9.5.0"
 
       - name: Install host gettext tools
         run: |
@@ -162,6 +163,24 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/esde-android-build-deps/pugixml
 
+      - name: Stage pinned Chinese-localized Companion library
+        shell: bash
+        run: |
+          set -euo pipefail
+          UPSTREAM="$RUNNER_TEMP/esde-companion-upstream"
+          LOCALIZATION="$RUNNER_TEMP/esde-companion-chinese"
+          git clone https://github.com/RobZombie9043/es-de-companion.git "$UPSTREAM"
+          git -C "$UPSTREAM" checkout --detach 8789c5723e6aa553841f5f0f67840e1c03eff472
+          test "$(git -C "$UPSTREAM" rev-parse HEAD)" = "8789c5723e6aa553841f5f0f67840e1c03eff472"
+          git clone https://github.com/chaosxplay/ES-DE-Companion-Chinese.git "$LOCALIZATION"
+          git -C "$LOCALIZATION" checkout --detach 919fdf1beaf6b465f79ef7d8b72a77e227b668d8
+          test "$(git -C "$LOCALIZATION" rev-parse HEAD)" = "919fdf1beaf6b465f79ef7d8b72a77e227b668d8"
+          python3 tools/prepare-companion-library.py \
+            --upstream "$UPSTREAM" \
+            --localization "$LOCALIZATION" \
+            --destination android-host/companion \
+            --app-version 0.1.0-dev
+
       - name: Fetch pinned SDL 2.30.7 source and Java host
         shell: bash
         run: |
@@ -191,6 +210,8 @@ jobs:
           APK="android-host/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='org.es_de.frontend.ds'"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" dex packages "$APK" | grep -F "com.esde.companion"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | grep -F "com.esde.companion.ui.MainActivity"
           unzip -l "$APK" | grep -E 'lib/arm64-v8a/lib(main|SDL2|es-pdf-convert|poppler|poppler-cpp|avcodec|freetype|harfbuzz)\.so'
           mkdir -p android-full-build-output
           cp "$APK" android-full-build-output/esde-dualscreen-arm64-v8a-debug.apk
@@ -201,7 +222,7 @@ jobs:
           Android API: 29 minimum
           SDL: 2.30.7 pinned commit
           Native target: ES-DE CMake target main
-          Companion: not yet integrated; secondary display remains a placeholder
+          Companion: pinned 1.1.2 source integrated as a Chinese-localized Android library module
           Touch: virtual overlay source staged; native UI pointer interaction not implemented
           Validation: CI build/package inspection only; no AYN Thor runtime test
           EOF
