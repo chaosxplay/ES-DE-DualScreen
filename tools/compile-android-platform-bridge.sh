@@ -26,6 +26,32 @@ cp "$GITHUB_WORKSPACE/android-host/native/PlatformUtilAndroid.cpp" "$SOURCE_DIR/
 cp "$GITHUB_WORKSPACE/android-host/native/InputOverlay.h" "$SOURCE_DIR/es-core/src/InputOverlay.h"
 cp "$GITHUB_WORKSPACE/android-host/native/InputOverlay.cpp" "$SOURCE_DIR/es-core/src/InputOverlay.cpp"
 
+python3 - "$SOURCE_DIR/CMakeLists.txt" "$SOURCE_DIR/es-core/CMakeLists.txt" <<'PY'
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+text = root.read_text(encoding="utf-8")
+old = '    add_compile_definitions(ANDROID_APPLICATION_ID="org.es_de.frontend")'
+new = '''    if(NOT ANDROID_APPLICATION_ID)
+        set(ANDROID_APPLICATION_ID "org.es_de.frontend.ds")
+    endif()
+    add_compile_definitions(ANDROID_APPLICATION_ID="${ANDROID_APPLICATION_ID}")'''
+if text.count(old) != 1:
+    raise SystemExit("Expected one original ANDROID_APPLICATION_ID definition")
+root.write_text(text.replace(old, new), encoding="utf-8")
+
+core = Path(sys.argv[2])
+text = core.read_text(encoding="utf-8")
+old = '''    set(CORE_HEADERS ${CORE_HEADERS} ${CMAKE_CURRENT_SOURCE_DIR}/src/InputOverlay.cpp)
+    set(CORE_SOURCES ${CORE_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/PlatformUtilAndroid.cpp)'''
+new = '''    set(CORE_SOURCES ${CORE_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/InputOverlay.cpp)
+    set(CORE_SOURCES ${CORE_SOURCES} ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/PlatformUtilAndroid.cpp)'''
+if text.count(old) != 1:
+    raise SystemExit("Expected one Android InputOverlay/PlatformUtilAndroid source block")
+core.write_text(text.replace(old, new), encoding="utf-8")
+PY
+
 git clone --depth 1 --branch "$SDL_TAG" https://github.com/libsdl-org/SDL.git "$SDL_DIR"
 test "$(git -C "$SDL_DIR" rev-parse HEAD)" = "$SDL_COMMIT"
 cp -a "$SDL_DIR/include/." "$INCLUDE_ROOT/SDL2/"
