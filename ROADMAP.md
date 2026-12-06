@@ -76,10 +76,11 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 
 ## M4 — Dual-display management
 
-- [ ] Discover displays dynamically through Android DisplayManager.
-- [ ] Resolve primary/secondary physical display roles without hard-coded display IDs.
-- [ ] Add persistent layout selection (ES-DE upper / Companion lower; inverse).
-- [ ] Launch each activity on its assigned display with capability checks and fallback behavior.
+- [x] Discover displays dynamically through Android DisplayManager.
+- [x] Provide a physical upper/lower display mapping screen; do not hard-code Thor display IDs.
+- [x] Persist the two layout choices (ES-DE upper / Companion lower; inverse).
+- [x] Launch the Companion and ES-DE Activities on their assigned displays with launch-failure fallback.
+- [ ] Runtime-validate both layouts and task placement on AYN Thor.
 - [ ] Coordinate game launch, Companion visibility, lifecycle, and focus restoration without root or Shizuku.
 
 **Exit criteria:** both layouts work on AYN Thor; unsupported display policies fail gracefully on other devices.
