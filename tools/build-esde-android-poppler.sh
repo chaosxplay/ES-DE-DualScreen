@@ -158,6 +158,13 @@ cp -L "$POPPLER_LIB" "$OUT/libpoppler.so"
 cp -L "$POPPLER_CPP_LIB" "$OUT/libpoppler-cpp.so"
 mkdir -p "$OUT/cpp" "$OUT/build-cpp"
 cp -a "$SOURCE_DIR/cpp/." "$OUT/cpp/"
+if [[ -d "$PREFIX/include/poppler/cpp" ]]; then
+  cp -a "$PREFIX/include/poppler/cpp/." "$OUT/build-cpp/"
+fi
+if [[ -d "$PREFIX/include/poppler" ]]; then
+  mkdir -p "$OUT/build-cpp/poppler"
+  cp -a "$PREFIX/include/poppler/." "$OUT/build-cpp/poppler/"
+fi
 if [[ -d "$BUILD_DIR/cpp" ]]; then
   find "$BUILD_DIR/cpp" -type f \( -name "*.h" -o -name "*.hpp" \) -print0 | while IFS= read -r -d "" header; do
     relative="${header#"$BUILD_DIR/cpp/"}"
