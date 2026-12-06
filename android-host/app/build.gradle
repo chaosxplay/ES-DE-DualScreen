@@ -49,3 +49,9 @@ android {
     packaging { jniLibs { useLegacyPackaging = true } }
     lint { abortOnError false }
 }
+
+dependencies {
+    if (findProject(":companion") != null) {
+        implementation project(":companion")
+    }
+}
