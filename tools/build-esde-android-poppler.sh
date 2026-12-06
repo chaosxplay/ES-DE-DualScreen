@@ -159,7 +159,7 @@ cp -L "$POPPLER_CPP_LIB" "$OUT/libpoppler-cpp.so"
 mkdir -p "$OUT/cpp" "$OUT/build-cpp"
 cp -a "$SOURCE_DIR/cpp/." "$OUT/cpp/"
 if [[ -d "$BUILD_DIR/cpp" ]]; then
-  find "$BUILD_DIR/cpp" -type f \\( -name "*.h" -o -name "*.hpp" \\) -print0 | while IFS= read -r -d "" header; do
+  find "$BUILD_DIR/cpp" -type f \( -name "*.h" -o -name "*.hpp" \) -print0 | while IFS= read -r -d "" header; do
     relative="${header#"$BUILD_DIR/cpp/"}"
     mkdir -p "$OUT/build-cpp/$(dirname "$relative")"
     cp "$header" "$OUT/build-cpp/$relative"
