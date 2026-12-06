@@ -46,6 +46,9 @@ public final class DualDisplayManager {
     private static final String KEY_UPPER = "upper_display_id";
     private static final String KEY_LOWER = "lower_display_id";
     private static final String KEY_LAYOUT = "layout";
+    // Shared contract consumed by the integrated Companion library.
+    private static final String KEY_ESDE_DISPLAY = "esde_display_id";
+    private static final String KEY_COMPANION_DISPLAY = "companion_display_id";
 
     private DualDisplayManager() {}
 
@@ -86,6 +89,19 @@ public final class DualDisplayManager {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                     .edit().putInt(KEY_UPPER, upper).putInt(KEY_LOWER, lower).apply();
         }
+
+        persistLogicalDisplayIds(context, upper, lower);
+    }
+
+    private static void persistLogicalDisplayIds(Context context, int upper, int lower) {
+        Layout layout = getLayout(context);
+        int esde = layout == Layout.ESDE_UPPER_COMPANION_LOWER ? upper : lower;
+        int companion = layout == Layout.ESDE_UPPER_COMPANION_LOWER ? lower : upper;
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putInt(KEY_ESDE_DISPLAY, esde)
+                .putInt(KEY_COMPANION_DISPLAY, companion)
+                .apply();
     }
 
     private static boolean contains(List<DisplayInfo> displays, int id) {
@@ -112,6 +128,7 @@ public final class DualDisplayManager {
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putInt(KEY_UPPER, upperId).putInt(KEY_LOWER, lowerId).apply();
+        persistLogicalDisplayIds(context, upperId, lowerId);
     }
 
     public static Layout getLayout(Context context) {
@@ -127,6 +144,7 @@ public final class DualDisplayManager {
     public static void setLayout(Context context, Layout layout) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(KEY_LAYOUT, layout.name()).apply();
+        refresh(context);
     }
 
     public static int getEsdeDisplayId(Context context) {
