@@ -58,6 +58,9 @@ jobs:
             cp -a "$SDL_DIR/android-project/app/src/main/assets/." android-host/app/src/main/assets/
           fi
 
+      - name: Audit native bridge Java/JNI method contract
+        run: python3 tools/audit-android-platform-contract.py
+
       - name: Compile tracked host project in Java-only probe mode
         run: gradle --no-daemon -PHOST_PROBE :app:assembleDebug
         working-directory: android-host
