@@ -35,7 +35,7 @@ These are project starting points, not a claim that the components have already 
 
 ## Current status
 
-The ES-DE 3.5.0 source archive has been inspected. The Android-specific source/dependency set required by its Android CMake path is incomplete in that archive. The matching SDL baseline has been identified as SDL 2.30.7. The project now has a Gradle/Activity host scaffold, a dynamic display-role manager, a storage setup screen, and a clean-room C++ Android platform bridge. The host project and the C++ bridge have each passed their current CI compile checks.
+The ES-DE 3.5.0 source archive has been inspected. The Android-specific source/dependency set required by its Android CMake path is incomplete in that archive. The matching SDL baseline has been identified as SDL 2.30.7. The project now has a Gradle/Activity host scaffold, a dynamic display-role manager, a storage setup screen, a clean-room C++ Android platform bridge, and a restored MIT Android virtual-input overlay implementation. The host project, Java/JNI method surface, platform bridge, and overlay translation units have passed their current CI compile checks.
 
 **No integrated ES-DE APK has been produced.** The current host probe still uses a test native entry point, and the C++ bridge has only passed a syntax check. Full native dependency integration, Java/JNI runtime validation, Android input-overlay restoration, Companion integration, and on-device Thor testing remain outstanding.
 
@@ -89,6 +89,9 @@ Dual-display Android host probe: [GitHub Actions run #1](https://github.com/chao
 
 The tracked Android host Gradle project also compiles in Java-only CI probe mode: [Android host Gradle project probe](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47592151334). This validates the host Gradle configuration and Activity sources, but skips the ES-DE native CMake target.
 
-Android platform bridge: [NDK syntax check run #6](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593732322) passed against the ES-DE 3.5.0 source headers. The tracked host Java/JNI surface audit and Gradle build also passed in [host Gradle probe run #18](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593932453). These checks verify declared method names and compile-time structure; they do not exercise JNI calls at runtime or link the full ES-DE native target.
+Android platform bridge and virtual input overlay: [NDK syntax check run #19](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47595417918) passed against the ES-DE 3.5.0 source headers, pinned SDL 2.30.7, and the candidate FreeType, HarfBuzz, and gettext headers. The tracked host Java/JNI surface audit and Gradle build also passed in [host Gradle probe run #18](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593932453). These checks verify declared method names and compile-time structure; they do not exercise JNI calls at runtime or link the full ES-DE native target.
 
 The Android host now contains the initial Java JNI platform bridge and storage setup screen. CI compilation checks: [Gradle host run #11](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593527856) and [SDL host run #15](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593527837). These remain host probes, not an ES-DE build.
+
+
+The restored overlay is a virtual-controller layer, not the requested direct-touch UI. The direct-touch hit-testing/gesture work remains separate and incomplete.
