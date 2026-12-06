@@ -81,6 +81,7 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 - [x] Persist the two layout choices (ES-DE upper / Companion lower; inverse).
 - [x] Launch the Companion and ES-DE Activities on their assigned displays with launch-failure fallback.
 - [ ] Runtime-validate both layouts and task placement on AYN Thor.
+- [x] Connect Companion secondary-display resolution to the host's persisted ES-DE display role, preferring the configured target on multi-display devices; compile and merged-APK package checks passed in CI.
 - [ ] Coordinate game launch, Companion visibility, lifecycle, and focus restoration without root or Shizuku.
 
 **Exit criteria:** both layouts work on AYN Thor; unsupported display policies fail gracefully on other devices.
