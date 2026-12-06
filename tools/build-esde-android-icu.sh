@@ -76,7 +76,7 @@ Source tag: $TAG
 Source commit: $ACTUAL_COMMIT
 Android ABI: $ABI
 Android API: $API
-NDK: 25.2.9519653
+NDK: 27.2.12479018
 Host tools: native Linux ICU 78.3
 Build type: Release static libraries
 Data packaging: static
