@@ -123,6 +123,38 @@ private fun DualScreenLayoutSetting() {
     ui_file.write_text(source, encoding="utf-8")
 
 
+def patch_secondary_display_resolver(source_file: Path) -> None:
+    """Make Companion prefer the host's configured ES-DE display on multi-display devices."""
+    source = source_file.read_text(encoding="utf-8")
+    old = """        val currentDisplayId = knownCurrentDisplayId ?: currentDisplayId(context)
+
+        return pickSecondary(displayManager.displays.map { it.displayId }, currentDisplayId)"""
+    new = """        val currentDisplayId = knownCurrentDisplayId ?: currentDisplayId(context)
+        val connectedDisplayIds = displayManager.displays.map { it.displayId }
+
+        // The host persists the logical ES-DE display role in the same app's
+        // SharedPreferences. Prefer that exact display when Companion is on
+        // another screen; retain upstream fallback behavior otherwise.
+        val configuredEsdeDisplayId = context.getSharedPreferences(
+            "dual_display_settings",
+            Context.MODE_PRIVATE,
+        ).getInt("esde_display_id", Display.INVALID_DISPLAY)
+
+        if (configuredEsdeDisplayId != Display.INVALID_DISPLAY &&
+            configuredEsdeDisplayId != currentDisplayId &&
+            configuredEsdeDisplayId in connectedDisplayIds
+        ) {
+            return configuredEsdeDisplayId
+        }
+
+        return pickSecondary(connectedDisplayIds, currentDisplayId)"""
+    if source.count(old) != 1:
+        raise SystemExit(
+            "SecondaryDisplayResolver changed upstream; refusing unsafe display-mapping patch"
+        )
+    source_file.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+
 def convert_manifest(manifest: Path) -> None:
     ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
     ET.register_namespace("tools", "http://schemas.android.com/tools")
@@ -281,6 +313,10 @@ def main() -> None:
     )
     add_display_setup_entry(
         staged_upstream / "app/src/main/java/com/esde/companion/ui/settings/UISettingsContent.kt"
+    )
+
+    patch_secondary_display_resolver(
+        staged_upstream / "app/src/main/java/com/esde/companion/data/apps/SecondaryDisplayResolver.kt"
     )
 
     # Integrate the application bootstrap with the host Application subclass.
