@@ -23,6 +23,8 @@ SOURCE_DIR="$(find "$SOURCE_ROOT" -mindepth 1 -maxdepth 1 -type d -print -quit)"
 test -f "$SOURCE_DIR/es-core/src/Log.h"
 cp "$GITHUB_WORKSPACE/android-host/native/PlatformUtilAndroid.h" "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.h"
 cp "$GITHUB_WORKSPACE/android-host/native/PlatformUtilAndroid.cpp" "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.cpp"
+cp "$GITHUB_WORKSPACE/android-host/native/InputOverlay.h" "$SOURCE_DIR/es-core/src/InputOverlay.h"
+cp "$GITHUB_WORKSPACE/android-host/native/InputOverlay.cpp" "$SOURCE_DIR/es-core/src/InputOverlay.cpp"
 
 git clone --depth 1 --branch "$SDL_TAG" https://github.com/libsdl-org/SDL.git "$SDL_DIR"
 test "$(git -C "$SDL_DIR" rev-parse HEAD)" = "$SDL_COMMIT"
@@ -45,6 +47,22 @@ CXX="$TOOLCHAIN/aarch64-linux-android$API-clang++"
   -I"$INCLUDE_ROOT/SDL2" \
   "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.cpp"
 
+"$CXX" \
+  --target=aarch64-linux-android$API \
+  --sysroot="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot" \
+  -std=c++17 -fPIC -fsyntax-only \
+  -D__ANDROID__ \
+  -DANDROID_APPLICATION_ID='"org.es_de.frontend.ds"' \
+  -I"$SOURCE_DIR/es-core/src" \
+  -I"$SOURCE_DIR/es-app/src" \
+  -I"$SOURCE_DIR/external/utfcpp/source" \
+  -I"$SOURCE_DIR/external/glm" \
+  -I"$SOURCE_DIR/external/pugixml/src" \
+  -I"$SOURCE_DIR/external/rapidjson/include" \
+  -I"$INCLUDE_ROOT" \
+  -I"$INCLUDE_ROOT/SDL2" \
+  "$SOURCE_DIR/es-core/src/InputOverlay.cpp"
+
 mkdir -p "$GITHUB_WORKSPACE/platform-bridge-compile-output"
 cat > "$GITHUB_WORKSPACE/platform-bridge-compile-output/compile-manifest.txt" <<EOF
 Source: ES-DE 3.5.0
@@ -53,8 +71,8 @@ SDL: 2.30.7 ($SDL_COMMIT)
 NDK: 27.2.12479018
 Android API: $API
 Target: arm64-v8a
-File syntax-checked: android-host/native/PlatformUtilAndroid.cpp
+Files syntax-checked: PlatformUtilAndroid.cpp and InputOverlay.cpp
 JNI Activity package: org.esde.frontend.ds.EsdeActivity
 Result: C++ syntax-only compile passed; no ES-DE application link performed.
 EOF
-echo "PlatformUtilAndroid.cpp syntax check passed for arm64-v8a."
+echo "PlatformUtilAndroid.cpp and InputOverlay.cpp syntax checks passed for arm64-v8a."
