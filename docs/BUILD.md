@@ -6,7 +6,7 @@ Contributors should not need to install Android Studio, Android SDK, Android NDK
 
 ## Current status
 
-There is not yet a complete Android Gradle project or a verified end-to-end APK build. Consequently, this repository intentionally does not contain a placeholder workflow that reports success without building the application.
+The project-owned Android Gradle host scaffold is now present and has passed a Java-only Gradle/AGP build in GitHub Actions. A separate SDL host probe has also packaged the pinned SDL 2.30.7 Java/JNI template with a test native entry point. The clean-room C++ Android platform bridge has passed an NDK syntax-only check against the ES-DE 3.5.0 headers. These are component-level checks, not an end-to-end ES-DE build: the native CMake target has not yet linked into an APK, and the Java/JNI bridge has not been exercised at runtime on a device.
 
 ## Planned CI characteristics
 
@@ -47,6 +47,18 @@ Every build should record:
 ## Local builds
 
 A local build may be useful for maintainers, but it is not a project requirement. The supported contributor path is intended to be GitHub-based.
+
+## Android host Gradle project probe
+
+The tracked project under `android-host/` is compiled in CI using JDK 17, Gradle 8.9, Android Gradle Plugin 8.7.3, Android API 35, and the Java support classes/resources from the pinned SDL 2.30.7 source tree. The probe sets `HOST_PROBE` to skip the ES-DE CMake target. It validates the manifest, Java Activity sources, display/storage setup screens, and Gradle configuration only.
+
+Workflow: [Android Host Gradle Project Probe](../.github/workflows/android-host-gradle-probe.yml).
+
+## Android platform bridge syntax check
+
+The clean-room `PlatformUtilAndroid.cpp` is compiled with the Android NDK in syntax-only mode against the exact ES-DE 3.5.0 source archive and SDL 2.30.7 headers. This catches C++/header/API errors but does not link the native target or validate Java JNI calls at runtime. A separate CI script audits that every C++ method lookup exists on `EsdeActivity` and that Java native declarations have matching JNI exports.
+
+Workflow: [Compile Android Platform Bridge](../.github/workflows/android-platform-bridge-compile.yml).
 
 ## SDL2 host probe
 
