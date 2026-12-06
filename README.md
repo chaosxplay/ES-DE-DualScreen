@@ -35,9 +35,9 @@ These are project starting points, not a claim that the components have already 
 
 ## Current status
 
-The ES-DE 3.5.0 source archive has been inspected. The Android-specific source/dependency set required by its Android CMake path is incomplete in that archive. The matching SDL baseline has now been identified as SDL 2.30.7, and a cloud workflow has been added to smoke-test the official SDL Android host template and produce a small probe APK.
+The ES-DE 3.5.0 source archive has been inspected. The Android-specific source/dependency set required by its Android CMake path is incomplete in that archive. The matching SDL baseline has been identified as SDL 2.30.7. The project now has a Gradle/Activity host scaffold, a dynamic display-role manager, a storage setup screen, and a clean-room C++ Android platform bridge. The host project and the C++ bridge have each passed their current CI compile checks.
 
-**The SDL host probe has not yet been confirmed successful. It is not an ES-DE build, and no integrated ES-DE APK has been produced.** The missing ES-DE Android platform files and third-party native dependencies remain the main blockers.
+**No integrated ES-DE APK has been produced.** The current host probe still uses a test native entry point, and the C++ bridge has only passed a syntax check. Full native dependency integration, Java/JNI runtime validation, Android input-overlay restoration, Companion integration, and on-device Thor testing remain outstanding.
 
 Work will proceed in verifiable stages:
 
