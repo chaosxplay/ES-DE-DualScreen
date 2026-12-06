@@ -77,7 +77,7 @@ jobs:
           set -euo pipefail
           URL="https://gitlab.com/es-de/emulationstation-de/-/archive/v3.5.0/emulationstation-de-v3.5.0.zip"
           SHA="9dcff4fc296936000b1e05c6dfc353a24db2a5a5ad78a8c851541f1df5741bdd"
-          curl --fail --location --retry 4 --retry-delay 3 "$URL" --output "$RUNNER_TEMP/esde-v3.5.0.zip"
+          curl --fail --location --retry 2 --retry-delay 3 --connect-timeout 30 --max-time 180 "$URL" --output "$RUNNER_TEMP/esde-v3.5.0.zip"
           printf '%s  %s\n' "$SHA" "$RUNNER_TEMP/esde-v3.5.0.zip" | sha256sum --check -
           mkdir -p "$RUNNER_TEMP/esde-source-unpack"
           unzip -q "$RUNNER_TEMP/esde-v3.5.0.zip" -d "$RUNNER_TEMP/esde-source-unpack"
