@@ -87,6 +87,19 @@ curl --fail --location --retry 4 --retry-delay 3 "$POPPLER_URL" --output "$ARCHI
 printf '%s  %s\n' "$POPPLER_SHA256" "$ARCHIVE" | sha256sum --check -
 tar -xJf "$ARCHIVE" --strip-components=1 -C "$SOURCE_DIR"
 
+# NDK r25's libc++ lacks std::ranges::sort in this configuration.
+# Replace the two equivalent sorting calls with std::sort for compatibility.
+python3 - "$SOURCE_DIR/fofi/FoFiTrueType.cc" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text()
+old = "std::ranges::sort("
+if s.count(old) != 2:
+    raise SystemExit(f"Expected exactly two std::ranges::sort calls, found {s.count(old)}")
+p.write_text(s.replace(old, "std::sort("))
+PY
+
 export PKG_CONFIG_PATH="$DEPS_PREFIX/lib/pkgconfig"
 export PKG_CONFIG_LIBDIR="$DEPS_PREFIX/lib/pkgconfig"
 export PKG_CONFIG_ALLOW_CROSS=1
@@ -185,7 +198,7 @@ done <<< "$needed"
 
 cat > "$OUT/build-manifest.txt" <<EOF
 Dependency: Poppler
-Version: 26.06.0
+Version: 26.06.0 (two std::ranges::sort calls patched to std::sort for NDK r25 libc++ compatibility)
 Source archive: poppler-26.06.0.tar.xz
 Source archive SHA-256: $POPPLER_SHA256
 Android ABI: $ABI
