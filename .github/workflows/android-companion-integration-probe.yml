@@ -74,6 +74,10 @@ jobs:
           cp -a "$SDL_DIR/android-project/app/src/main/java/org" android-host/app/src/sdl/java/
           cp -a "$SDL_DIR/android-project/app/src/main/res/." android-host/app/src/sdl/res/
 
+      - name: Run Companion unit tests
+        run: gradle --no-daemon --max-workers=2 --console=plain :companion:testDebugUnitTest
+        working-directory: android-host
+
       - name: Compile host and Companion library into one APK
         run: gradle --no-daemon --max-workers=2 --console=plain -PHOST_PROBE :app:assembleDebug
         working-directory: android-host
