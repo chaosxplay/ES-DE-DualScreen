@@ -37,6 +37,11 @@
             android:preferMinimalPostProcessing="true"
             android:resizeableActivity="true" />
         <activity
+            android:name=".DisplaySetupActivity"
+            android:exported="false"
+            android:resizeableActivity="true" />
+
+        <activity
             android:name=".CompanionPlaceholderActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
             android:exported="false"
