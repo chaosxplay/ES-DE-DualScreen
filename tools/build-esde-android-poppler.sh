@@ -122,7 +122,7 @@ cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
   -DOPENJPEG_LIBRARIES="$DEPS_PREFIX/lib/libopenjp2.a" \
   -DFONT_CONFIGURATION=android \
   -DENABLE_UTILS=OFF \
-  -DENABLE_CPP=OFF \
+  -DENABLE_CPP=ON \
   -DENABLE_GLIB=OFF \
   -DENABLE_GTK_DOC=OFF \
   -DENABLE_QT5=OFF \
@@ -148,11 +148,23 @@ cmake --build "$BUILD_DIR" --target poppler --parallel 2
 cmake --build "$BUILD_DIR" --target install --parallel 2
 
 POPPLER_LIB="$(find "$PREFIX/lib" -type f -name 'libpoppler.so*' -print -quit)"
+POPPLER_CPP_LIB="$(find "$PREFIX/lib" -type f -name 'libpoppler-cpp.so*' -print -quit)"
 test -n "$POPPLER_LIB"
+test -n "$POPPLER_CPP_LIB"
 
 OUT="${GITHUB_WORKSPACE:-$PWD}/dependency-output-poppler"
 mkdir -p "$OUT/include"
 cp -L "$POPPLER_LIB" "$OUT/libpoppler.so"
+cp -L "$POPPLER_CPP_LIB" "$OUT/libpoppler-cpp.so"
+mkdir -p "$OUT/cpp" "$OUT/build-cpp"
+cp -a "$SOURCE_DIR/cpp/." "$OUT/cpp/"
+if [[ -d "$BUILD_DIR/cpp" ]]; then
+  find "$BUILD_DIR/cpp" -type f \\( -name "*.h" -o -name "*.hpp" \\) -print0 | while IFS= read -r -d "" header; do
+    relative="${header#"$BUILD_DIR/cpp/"}"
+    mkdir -p "$OUT/build-cpp/$(dirname "$relative")"
+    cp "$header" "$OUT/build-cpp/$relative"
+  done
+fi
 CXX_SHARED="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
 test -s "$CXX_SHARED"
 cp "$CXX_SHARED" "$OUT/libc++_shared.so"
@@ -203,7 +215,7 @@ EOF
 
 (
   cd "$OUT"
-  sha256sum libpoppler.so libc++_shared.so | tee sha256.txt
+  sha256sum libpoppler.so libpoppler-cpp.so libc++_shared.so | tee sha256.txt
 )
 
 echo "Built Poppler 26.06.0 candidate for Android arm64-v8a. ES-DE itself was not built."
