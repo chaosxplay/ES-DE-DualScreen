@@ -89,3 +89,16 @@ A single tap on a game entry selects it; it does not launch it. Other controls u
 - [ ] Controller/keyboard input remains unchanged.
 - [ ] Both Thor display layouts route touch to the correct app.
 - [ ] Game launch and return do not leave a stale pointer or pressed state.
+
+## Virtual input overlay restoration work
+
+The missing Android overlay implementation is now being restored from the public MIT-licensed ES-DE-Plus source at pinned commit `ab78beb80bdcfc56c4ec9f9f052f95216fe6da08`:
+
+- `InputOverlay.h/.cpp`
+- `InputOverlayModel.h/.cpp`
+
+The model supplies platform-independent touch geometry, overlay layout, fade behavior, finger tracking, and virtual-button transitions. The renderer adapter obtains the current ES-DE logical viewport, rotation, window height, viewport rectangle, and GL drawable size from the existing renderer fields. The CMake staging script adds the model translation unit and makes the overlay implementation an explicit Android source.
+
+The upstream ES-DE-Plus overlay used additional `InputManager::cancelTouchInput()` calls that do not exist in the supplied ES-DE 3.5.0 public source. Those calls have been replaced with a local release path that sends model-generated release transitions through the existing ES-DE `InputConfig` / `Window::input()` interfaces. This is an adaptation, not a verbatim copy of the upstream event-handling changes.
+
+Current validation is in progress: the Android NDK workflow syntax-checks the platform bridge and both overlay translation units using the pinned SDL, FreeType, and HarfBuzz headers. A successful syntax check will still not prove full CMake linking, visual correctness, touch-coordinate accuracy, or behavior on AYN Thor.
