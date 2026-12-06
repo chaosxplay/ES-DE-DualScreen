@@ -63,6 +63,17 @@ jobs:
             --destination android-host/companion \
             --app-version 0.1.0-dev
 
+      - name: Populate pinned SDL 2.30.7 Java host and resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDL_DIR="$RUNNER_TEMP/SDL"
+          git clone --depth 1 --branch release-2.30.7 https://github.com/libsdl-org/SDL.git "$SDL_DIR"
+          test "$(git -C "$SDL_DIR" rev-parse HEAD)" = "9519b9916cd29a14587af0507292f2bd31dd5752"
+          mkdir -p android-host/app/src/sdl/java android-host/app/src/sdl/res
+          cp -a "$SDL_DIR/android-project/app/src/main/java/org" android-host/app/src/sdl/java/
+          cp -a "$SDL_DIR/android-project/app/src/main/res/." android-host/app/src/sdl/res/
+
       - name: Compile host and Companion library into one APK
         run: gradle --no-daemon --max-workers=2 --console=plain -PHOST_PROBE :app:assembleDebug
         working-directory: android-host
