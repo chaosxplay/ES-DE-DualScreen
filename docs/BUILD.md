@@ -6,9 +6,9 @@ Contributors should not need to install Android Studio, Android SDK, Android NDK
 
 ## Current status
 
-The first real ES-DE Android debug APK has been built successfully in GitHub Actions for `arm64-v8a`. This build compiles and links the ES-DE CMake `main` target, the Android platform bridge, the restored virtual-input overlay, the PDF converter, and the pinned SDL 2.30.7 host. It packages the dependency candidates and ES-DE resources into an APK with application ID `org.es_de.frontend.ds`.
+The real ES-DE Android debug APK has been built successfully in GitHub Actions for `arm64-v8a`. The latest full build (run #21, commit `4e74eec91187f3b0b2191944a9e3fa4dd800a818`) compiles and links the ES-DE CMake `main` target, the Android platform bridge, the restored virtual-input overlay, the PDF converter, the pinned SDL 2.30.7 host, and the Chinese-localized ES-DE Companion 1.1.2 Android library. The APK uses application ID `org.es_de.frontend.ds`.
 
-The APK is a build milestone, not a release or a hardware-validated application. Companion is still a placeholder activity, direct native touch UI interaction is not implemented, and no installation/runtime test has been performed on AYN Thor. Several dependency versions are documented compatible candidates rather than confirmed copies of the exact upstream Android pins; licensing and redistribution review remains outstanding.
+The APK is a build milestone, not a release or a hardware-validated application. Companion is integrated in the same APK, but both Activities and display placement have not yet been runtime-tested on AYN Thor. Direct native touch UI interaction is not implemented; the existing virtual-input overlay is a separate feature. Several dependency versions remain compatible candidates rather than confirmed copies of the exact upstream Android pins; licensing and redistribution review remains outstanding.
 
 ## Planned CI characteristics
 
@@ -27,7 +27,7 @@ The APK is a build milestone, not a release or a hardware-validated application.
 1. **Toolchain validation:** verify JDK, Gradle, SDK, NDK, and CMake versions.
 2. **Dependency acquisition/build:** fetch only pinned and license-reviewed sources or redistributable artifacts.
 3. **Native build:** compile the ES-DE core and Android platform layer for the selected ABI.
-4. **APK assembly:** package native libraries, Android host and resources. Companion integration remains a separate pending stage.
+4. **APK assembly:** package native libraries, Android host, ES-DE resources, and the pinned Chinese-localized Companion library in the same APK.
 5. **Verification:** inspect APK contents, package ID, ABI, manifest, and signing state; run available automated tests.
 6. **Artifact publication:** upload a debug/test APK for device validation. Publish a release only after licensing and device testing.
 
@@ -95,8 +95,8 @@ This is a host/toolchain smoke test only. It does not compile ES-DE, does not in
 
 The CI verifier confirmed the package identity and the presence of `libmain.so`, `libSDL2.so`, `libes-pdf-convert.so`, Poppler/Poppler-C++ and the FFmpeg/FreeType/HarfBuzz runtime libraries. The APK also contains generated `en_US` and `zh_CN` gettext catalogs and the bundled fonts, resources and themes.
 
-The workflow stages the ES-DE 3.5.0 source archive, applies the documented Android application-ID/localization compatibility edits, inserts the project-owned Android platform bridge and MIT virtual-input overlay, restores the Android dependency include/library layout, and invokes the real Gradle/CMake Android build. The first package attempt exposed duplicate `libc++_shared.so` packaging; the staging script was corrected to let the NDK/AGP package that runtime once.
+The workflow stages the ES-DE 3.5.0 source archive, applies the documented Android application-ID/localization compatibility edits, inserts the project-owned Android platform bridge and MIT virtual-input overlay, converts and stages the pinned Chinese-localized Companion 1.1.2 module, restores the Android dependency include/library layout, and invokes the real Gradle/CMake Android build. The first package attempt exposed duplicate `libc++_shared.so` packaging; the staging script was corrected to let the NDK/AGP package that runtime once.
 
 **What this verifies:** the real ES-DE Android CMake target and APK can be built and packaged for arm64-v8a in GitHub Actions.
 
-**What this does not verify:** successful launch on Android hardware, JNI behavior at runtime, storage permission flow, game/emulator launch, display routing/focus behavior on Thor, Companion integration, direct-touch UI behavior, or release-license compliance. The secondary-screen screen in this APK is still a placeholder.
+**What this does not verify:** successful launch on Android hardware, JNI behavior at runtime, storage permission flow, game/emulator launch, display routing/focus behavior on Thor, direct-touch UI behavior, or release-license compliance. Companion is present as an integrated library and its display-role resolver has passed CI unit/package checks, but its runtime placement on the two Thor displays remains unverified.
