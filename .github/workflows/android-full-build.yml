@@ -225,7 +225,7 @@ jobs:
           test -s "$NATIVE_LIBS/libFreeImage.so"
           READELF="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
           "$READELF" -d "$NATIVE_LIBS/libmain.so" | grep -F '[libFreeImage.so]'
-          SYSTEM_LIBS='libc.so libm.so libdl.so liblog.so libandroid.so libEGL.so libGLESv1_CM.so libGLESv2.so libOpenSLES.so libjnigraphics.so libz.so libmediandk.so libvulkan.so libatomic.so libsync.so libaaudio.so'
+          SYSTEM_LIBS='libc.so libm.so libdl.so liblog.so libandroid.so libEGL.so libGLESv1_CM.so libGLESv2.so libGLESv3.so libOpenSLES.so libjnigraphics.so libz.so libmediandk.so libvulkan.so libatomic.so libsync.so libaaudio.so'
           for library in "$NATIVE_LIBS"/*.so; do
             needed="$("$READELF" -d "$library" | sed -n 's/.*Shared library: \[\([^]]*\)\].*/\1/p')"
             while IFS= read -r dependency; do
