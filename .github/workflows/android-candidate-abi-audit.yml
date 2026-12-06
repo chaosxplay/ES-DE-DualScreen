@@ -103,22 +103,6 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/esde-candidate-artifacts/freetype
 
-      - name: Download HarfBuzz candidate
-        uses: actions/download-artifact@v4
-        with:
-          name: harfbuzz-14.2.1-android-arm64-candidate
-          run-id: 47541088387
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/esde-candidate-artifacts/harfbuzz
-
-      - name: Download ICU candidate
-        uses: actions/download-artifact@v4
-        with:
-          name: icu-78.3-android-arm64-candidate
-          run-id: 47541788977
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/esde-candidate-artifacts/icu
-
       - name: Download OpenSSL, curl and libgit2 candidates
         uses: actions/download-artifact@v4
         with:
