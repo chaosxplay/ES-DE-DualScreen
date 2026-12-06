@@ -39,15 +39,15 @@ The first complete arm64-v8a ES-DE DualScreen debug APK has now been built in Gi
 
 **Status: combined ES-DE + Chinese Companion APK built**
 
-- [Full Android build run #13](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47606355879)
-- [Full debug APK artifact](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47606355879/artifacts/15969855547)
+- [Full Android build run #16](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47607717490)
+- [Full debug APK artifact](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47607717490/artifacts/15970061584)
 - Package: `org.es_de.frontend.ds`
 - ABI: `arm64-v8a`; minimum Android API: 29
 - ES-DE: 3.5.0 native CMake target `main`
 - Companion: 1.1.2, localized using the pinned Chinese localization source/patches
-- APK SHA-256: `4f84d3e443c5d031f450b97407236204b921e9d0e4f69cfd792258d1819eff0f`
+- APK SHA-256: `ccab6f61bc40ef33cd0493a5cae57f28c8b1cdda8e7f6d0f0f7e4bf0cbabf2cf`
 
-This is now a genuine single-APK ES-DE + Companion build. It is **not yet a validated Thor dual-screen release**: the APK has not been installed or runtime-tested on AYN Thor; the physical display mapping screen is not yet linked from Companion settings; direct-touch UI hit testing is not implemented; and the restored virtual input overlay still needs device testing. Some Android dependency versions remain documented alternate candidates rather than verified original ES-DE Android pins. Licensing and redistribution review remains a release gate.
+This is now a genuine single-APK ES-DE + Companion build. It is **not yet a validated Thor dual-screen release**: the APK has not been installed or runtime-tested on AYN Thor; the physical display mapping screen is now accessible from Companion UI settings; direct-touch UI hit testing is not implemented; and the restored virtual input overlay still needs device testing. Some Android dependency versions remain documented alternate candidates rather than verified original ES-DE Android pins. Licensing and redistribution review remains a release gate.
 
 Next engineering stages:
 
@@ -88,7 +88,7 @@ The primary validation device is the AYN Thor dual-screen Android handheld. The 
 - [Native touch investigation](docs/TOUCH-INPUT.md)
 - [Build strategy](docs/BUILD.md)
 
-Latest combined ES-DE + Companion build: [run #13](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47606355879), with [debug APK artifact](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47606355879/artifacts/15969855547). The native `main` target, PDF converter, SDL2 host, Companion library and APK package all built successfully for arm64-v8a. No Thor runtime test has been performed yet.\n\nLatest native dependency audit: [Expanded Android arm64 candidate ABI/dependency audit](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591202632) — 21 shared libraries and 9 static archives inspected; all AArch64 and no unresolved shared-library dependencies. This remains a dependency audit, not a full ES-DE build.
+Latest combined ES-DE + Companion build: [run #16](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47607717490), with [debug APK artifact](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47607717490/artifacts/15970061584). The native `main` target, PDF converter, SDL2 host, Companion library and APK package all built successfully for arm64-v8a. No Thor runtime test has been performed yet.\n\nLatest native dependency audit: [Expanded Android arm64 candidate ABI/dependency audit](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591202632) — 21 shared libraries and 9 static archives inspected; all AArch64 and no unresolved shared-library dependencies. This remains a dependency audit, not a full ES-DE build.
 
 Dual-display Android host probe: [GitHub Actions run #1](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591631518). The project-owned host Activities and manifest compile with the pinned SDL 2.30.7 template. The probe uses a test SDL native entry point and is not an ES-DE APK.
 
