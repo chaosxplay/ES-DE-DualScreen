@@ -47,7 +47,8 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 
 ## M2 — Android host and platform layer
 
-- [ ] Design the final Android application host and JNI boundary around the validated SDL2 template.
+- [x] Add the project-owned Gradle/manifest/Activity host scaffold, runtime display-role manager, and compile it with the pinned SDL 2.30.7 template in GitHub Actions (test native entry point only).
+- [ ] Design and implement the production Android application host and JNI boundary around the validated SDL2 template.
 - [ ] Implement the Android platform functions required by the ES-DE core.
 - [ ] Implement lifecycle, storage/SAF permissions, input, media, and emulator launch integration as required by the inspected source.
 - [ ] Restore or replace Android touch virtual-input overlay functionality where required.
