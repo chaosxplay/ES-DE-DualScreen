@@ -415,3 +415,25 @@ ICU4C 78.3 was successfully cross-compiled for Android `arm64-v8a` using native 
 | `libicuuc.a` | `75a0c7cdb8bc43ff3ac6553e409714860cdb50371c0b0b06de36f67c2b79ff48` |
 
 The build script verifies that the static archives contain AArch64 object code. This is a dependency candidate only; it has not yet been linked into ES-DE or exercised with actual locale and text-processing calls.
+
+## HarfBuzz 14.2.1 Android candidate
+
+HarfBuzz 14.2.1 was successfully built as a shared library for Android `arm64-v8a`, with both FreeType and ICU integrations enabled:
+
+- Workflow: [HarfBuzz candidate run #4](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47590747660)
+- Source repository/tag: `harfbuzz/harfbuzz` / `14.2.1`
+- Source archive SHA-256: `a54a5d8e9380a41fbb762ce367bcbf7704792dfca0d93f1bbca86c5a57902e0e`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `27.2.12479018`
+- CMake: `3.22.1`
+- Integrations: FreeType 2.14.3 and ICU 78.3 (ICU uc + static data)
+- Disabled: GLib, Graphite2, GObject, Cairo, utilities, subset, raster, vector and GPU.
+- CMake confirmed it found FreeType 2.14.3 and ICU 78.3.
+- Artifact: [harfbuzz-14.2.1-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47590747660/artifacts/15962562225), retained until 2026-12-20.
+
+| Output | SHA-256 |
+|---|---|
+| `libharfbuzz.so` | `627dcb350a6cd0cb823cc0213cb04075c78ccdfaa4d0735c27811c270646ef2a` |
+
+This candidate has not yet been linked into ES-DE or exercised with Chinese, Japanese, Arabic or other complex-script text rendering.
