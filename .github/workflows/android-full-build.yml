@@ -211,6 +211,11 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='org.es_de.frontend.ds'"
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" dex packages "$APK" | grep -F "com.esde.companion"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" dex packages "$APK" | grep -F "org.esde.frontend.ds.DisplaySetupActivity"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump resources "$APK" > "$RUNNER_TEMP/esde-apk-resources.txt"
+          grep -F "dual_screen_setup" "$RUNNER_TEMP/esde-apk-resources.txt"
+          grep -F "zh-rCN" "$RUNNER_TEMP/esde-apk-resources.txt"
+          grep -F "zh-rTW" "$RUNNER_TEMP/esde-apk-resources.txt"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | grep -F "com.esde.companion.ui.MainActivity"
           unzip -l "$APK" | grep -E 'lib/arm64-v8a/lib(main|SDL2|es-pdf-convert|poppler|poppler-cpp|avcodec|freetype|harfbuzz)\.so'
           mkdir -p android-full-build-output
