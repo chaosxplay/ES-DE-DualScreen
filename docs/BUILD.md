@@ -6,7 +6,9 @@ Contributors should not need to install Android Studio, Android SDK, Android NDK
 
 ## Current status
 
-The project-owned Android Gradle host scaffold is now present and has passed a Java-only Gradle/AGP build in GitHub Actions. A separate SDL host probe has also packaged the pinned SDL 2.30.7 Java/JNI template with a test native entry point. The clean-room C++ Android platform bridge has passed an NDK syntax-only check against the ES-DE 3.5.0 headers. These are component-level checks, not an end-to-end ES-DE build: the native CMake target has not yet linked into an APK, and the Java/JNI bridge has not been exercised at runtime on a device.
+The first real ES-DE Android debug APK has been built successfully in GitHub Actions for `arm64-v8a`. This build compiles and links the ES-DE CMake `main` target, the Android platform bridge, the restored virtual-input overlay, the PDF converter, and the pinned SDL 2.30.7 host. It packages the dependency candidates and ES-DE resources into an APK with application ID `org.es_de.frontend.ds`.
+
+The APK is a build milestone, not a release or a hardware-validated application. Companion is still a placeholder activity, direct native touch UI interaction is not implemented, and no installation/runtime test has been performed on AYN Thor. Several dependency versions are documented compatible candidates rather than confirmed copies of the exact upstream Android pins; licensing and redistribution review remains outstanding.
 
 ## Planned CI characteristics
 
@@ -74,3 +76,27 @@ A separate, manually triggered workflow named **SDL2 Android Host Probe** is bei
 - Output: a short-retention probe APK and SHA-256 checksum
 
 This is a host/toolchain smoke test only. It does not compile ES-DE, does not include Companion, and must not be described as a working ES-DE Dual Screen APK. The first successful run is recorded in [SDL2 Android host investigation](SDL-ANDROID-HOST.md). The probe initially exposed a Gradle dependency-fetch HTTP 429 issue; the script now prefers a Maven Central mirror before the official Maven Central repository. The successful APK is a host smoke test only and has not been installed on a physical device.
+
+
+## First successful full ES-DE Android build
+
+- Workflow: [Build ES-DE DualScreen Android APK](../.github/workflows/android-full-build.yml)
+- Successful run: [run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47601964311)
+- Artifact: [esde-dualscreen-arm64-v8a-debug-apk](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47601964311/artifacts/15967497265)
+- APK package: `org.es_de.frontend.ds`
+- ABI: `arm64-v8a`
+- Minimum Android API: 29
+- JDK: 17; Gradle: 8.9; Android Gradle Plugin: 8.7.3
+- Android NDK: 27.2.12479018
+- CMake: 3.28.1
+- SDL: 2.30.7, commit `9519b9916cd29a14587af0507292f2bd31dd5752`
+- ES-DE source: `v3.5.0`, archive SHA-256 verified before staging
+- APK SHA-256: `7a7ecfa9b8f32862cf5db607c499d4630ea212c648c190da4d74246438f46d4e`
+
+The CI verifier confirmed the package identity and the presence of `libmain.so`, `libSDL2.so`, `libes-pdf-convert.so`, Poppler/Poppler-C++ and the FFmpeg/FreeType/HarfBuzz runtime libraries. The APK also contains generated `en_US` and `zh_CN` gettext catalogs and the bundled fonts, resources and themes.
+
+The workflow stages the ES-DE 3.5.0 source archive, applies the documented Android application-ID/localization compatibility edits, inserts the project-owned Android platform bridge and MIT virtual-input overlay, restores the Android dependency include/library layout, and invokes the real Gradle/CMake Android build. The first package attempt exposed duplicate `libc++_shared.so` packaging; the staging script was corrected to let the NDK/AGP package that runtime once.
+
+**What this verifies:** the real ES-DE Android CMake target and APK can be built and packaged for arm64-v8a in GitHub Actions.
+
+**What this does not verify:** successful launch on Android hardware, JNI behavior at runtime, storage permission flow, game/emulator launch, display routing/focus behavior on Thor, Companion integration, direct-touch UI behavior, or release-license compliance. The secondary-screen screen in this APK is still a placeholder.
