@@ -367,3 +367,30 @@ The GNU gettext runtime and its iconv dependency were successfully cross-compile
 The artifact includes the full `gettext-runtime/intl` source/header directory, including `COPYING.LIB`, plus libiconv headers and license files: [gettext-1.0-libiconv-1.19-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47547033543/artifacts/15944056493), retained for 14 days.
 
 This matches the version labels in the ES-DE 3.5.0 Android dependency inventory. The candidate still needs to be placed at the expected include path, linked into ES-DE, and tested with locale loading and translated strings.
+
+## Poppler 26.06.0 Android candidate
+
+The Poppler shared library was successfully built in GitHub Actions for Android `arm64-v8a`:
+
+- Workflow: [Poppler candidate run #9](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47589839734)
+- Source: official Poppler 26.06.0 release archive
+- Source archive SHA-256: `4cb4e5a3dc8cb5eec751c8a23c8ba19f61f96dedc0cd07d2aee6b0c8e2cf6ba4`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `27.2.12479018`
+- CMake: `3.28.1`
+- Font backend: Android
+- Enabled codecs: JPEG, OpenJPEG 2.5.4, TIFF 4.7.1, PNG 1.6.58, FreeType 2.14.3 and zlib
+- Disabled: command-line utilities, C++ wrapper, GLib, Qt, Boost, LCMS, curl, NSS and GPGME
+- ELF check: output is AArch64; its direct shared dependencies resolve to candidate libraries or Android system libraries.
+
+| Output | SHA-256 |
+|---|---|
+| `libpoppler.so` | `1b06f769375645176cee2c55773cb0e9821718b775f45a8aa419fe9fd8e024bb` |
+| `libc++_shared.so` | `f9992c4ba6b7c5a716e3a202fceb1ce029d6a2b0605838ac6b3219f489dd7970` |
+
+Artifact: [poppler-26.06.0-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47589839734/artifacts/15961978039), retained until 2026-12-20.
+
+**License note:** Poppler is GPL-2.0-or-later. Its license is included in the artifact. Before distributing a combined APK, we must review the obligations for the combined application, provide required license notices and corresponding source/offer, and make sure the overall distribution terms are compatible. This is a release-blocking legal review item, not merely a technical dependency.
+
+This candidate matches the Poppler version explicitly listed in the ES-DE 3.5.0 Android release notes. It has not yet been linked into ES-DE or tested with the frontend PDF viewer.
