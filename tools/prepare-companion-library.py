@@ -177,7 +177,7 @@ def patch_secondary_display_resolver(source_file: Path) -> None:
     source_file.write_text(source, encoding="utf-8")
 
     # Add unit tests for the host-mapping preference while preserving upstream tests.
-    test_file = source_file.parents[5] / (
+    test_file = source_file.parents[7] / (
         "src/test/java/com/esde/companion/data/apps/SecondaryDisplayResolverTest.kt"
     )
     test_source = test_file.read_text(encoding="utf-8")
