@@ -394,3 +394,24 @@ Artifact: [poppler-26.06.0-android-arm64-candidate](https://github.com/chaosxpla
 **License note:** Poppler is GPL-2.0-or-later. Its license is included in the artifact. Before distributing a combined APK, we must review the obligations for the combined application, provide required license notices and corresponding source/offer, and make sure the overall distribution terms are compatible. This is a release-blocking legal review item, not merely a technical dependency.
 
 This candidate matches the Poppler version explicitly listed in the ES-DE 3.5.0 Android release notes. It has not yet been linked into ES-DE or tested with the frontend PDF viewer.
+
+## ICU4C 78.3 Android candidate
+
+ICU4C 78.3 was successfully cross-compiled for Android `arm64-v8a` using native Linux host tools and Android NDK r27:
+
+- Workflow: [ICU candidate run #4](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47590158689)
+- Source repository/tag: `unicode-org/icu` / `release-78.3`
+- Source commit: `21d1eb0f306e1141c10931e914dfc038c06121da`
+- ABI: `arm64-v8a`
+- Android platform: `android-29`
+- NDK: `27.2.12479018`
+- Build type: Release static libraries with static ICU data; tests, samples and extras disabled.
+- Artifact: [icu-78.3-android-arm64-candidate](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47590158689/artifacts/15962850292), retained until 2026-12-20.
+
+| Output | SHA-256 |
+|---|---|
+| `libicudata.a` | `4ddaafcb4b74af2e24a4335a3ea5d5ff2317ecc092513245cc381e7530ec7eb3` |
+| `libicui18n.a` | `ddc6dd4496dc9ddcc17c4bd8d51f0d7976fc8275e6be383ee3de84c31d8ad01b` |
+| `libicuuc.a` | `75a0c7cdb8bc43ff3ac6553e409714860cdb50371c0b0b06de36f67c2b79ff48` |
+
+The build script verifies that the static archives contain AArch64 object code. This is a dependency candidate only; it has not yet been linked into ES-DE or exercised with actual locale and text-processing calls.
