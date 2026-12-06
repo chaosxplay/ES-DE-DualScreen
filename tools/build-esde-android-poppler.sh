@@ -87,21 +87,6 @@ curl --fail --location --retry 4 --retry-delay 3 "$POPPLER_URL" --output "$ARCHI
 printf '%s  %s\n' "$POPPLER_SHA256" "$ARCHIVE" | sha256sum --check -
 tar -xJf "$ARCHIVE" --strip-components=1 -C "$SOURCE_DIR"
 
-# NDK r25's libc++ lacks std::ranges::sort in this configuration.
-# Replace the two equivalent sorting calls with std::sort for compatibility.
-python3 - "$SOURCE_DIR/fofi/FoFiTrueType.cc" <<'PY'
-from pathlib import Path
-import sys
-p = Path(sys.argv[1])
-s = p.read_text()
-old = "std::ranges::sort("
-if s.count(old) != 2:
-    raise SystemExit(f"Expected exactly two std::ranges::sort calls, found {s.count(old)}")
-s = s.replace(old, "std::sort(")
-s = s.replace("std::sort(locaTable, cmpTrueTypeLocaOffsetFunctor());", "std::sort(locaTable.begin(), locaTable.end(), cmpTrueTypeLocaOffsetFunctor());")
-s = s.replace("std::sort(locaTable, cmpTrueTypeLocaIdxFunctor());", "std::sort(locaTable.begin(), locaTable.end(), cmpTrueTypeLocaIdxFunctor());")
-p.write_text(s)
-PY
 
 export PKG_CONFIG_PATH="$DEPS_PREFIX/lib/pkgconfig"
 export PKG_CONFIG_LIBDIR="$DEPS_PREFIX/lib/pkgconfig"
@@ -206,7 +191,7 @@ Source archive: poppler-26.06.0.tar.xz
 Source archive SHA-256: $POPPLER_SHA256
 Android ABI: $ABI
 Android platform: android-$API
-NDK: 25.2.9519653
+NDK: 27.2.12479018
 CMake: 3.28.1
 Build type: Release shared library
 Font backend: Android
