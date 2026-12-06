@@ -142,3 +142,24 @@ The tracked `android-host/` Gradle project itself has also passed a Java-only CI
 The host scaffold now also has a basic display-setup screen so a user can select which detected physical display is upper/lower and choose the normal or inverse layout. The first-run mapping is a convenience fallback (Android default display plus the first secondary display), not a permanent numeric-ID assumption.
 
 This Gradle probe deliberately sets `HOST_PROBE` to skip the ES-DE native CMake target. It verifies the tracked Gradle/manifest/Java project, not the native application build.
+
+## Java platform bridge and storage onboarding
+
+The project host now exposes the Java instance methods expected by the adapted C++ JNI bridge. The initial implementation covers:
+
+- internal/external/app-data/ROM directory paths;
+- first-run configuration and Android all-files-access onboarding;
+- copying bundled fonts, locale, resources and themes from APK assets;
+- package/activity checks and installed-app inventory;
+- Android intent construction, extras, flags and optional launch on the other logical display;
+- battery, Bluetooth, Wi-Fi, cellular and window-size status;
+- device information and foreground-resume callback.
+
+The storage setup screen uses a separate project data directory by default (`/storage/emulated/0/ES-DE-DualScreen`) and a default ROM directory (`/storage/emulated/0/ROMs`); both can be edited. It requires Android's special all-files access permission on Android 11 and later. This is a sideload-oriented permission choice and needs a separate distribution/policy review if the app is ever targeted at a store.
+
+The Java layer passed the tracked Gradle project probe and the SDL host probe after integration:
+
+- [Gradle project probe run #11](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593527856)
+- [SDL host probe run #15](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593527837)
+
+These are compile/package checks only. Runtime behavior, SAF/all-files access, resource copying, emulator intent compatibility, and the Thor display-routing behavior remain unverified on hardware. The RetroAchievements core query currently returns the non-blocking unknown/timeout code, and the additional-media flag is not yet used by installed-app enumeration.
