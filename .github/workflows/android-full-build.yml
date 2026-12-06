@@ -1,0 +1,205 @@
+name: Build ES-DE DualScreen Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-full-build.yml"
+      - "tools/prepare-esde-android-build.py"
+      - "tools/prepare-esde-android-overlay.py"
+      - "android-host/**"
+      - "docs/ANDROID-DEPENDENCIES.md"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: android-full-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ES-DE native module and debug APK (arm64-v8a)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3
+        with:
+          gradle-version: "8.9"
+
+      - name: Install host gettext tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gettext
+
+      - name: Install Android SDK, NDK and CMake
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Android sdkmanager was not found." >&2
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.28.1"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmake/3.28.1/bin" >> "$GITHUB_PATH"
+          echo "CMAKE_BUILD_PARALLEL_LEVEL=2" >> "$GITHUB_ENV"
+
+      - name: Download pinned ES-DE 3.5.0 source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://gitlab.com/es-de/emulationstation-de/-/archive/v3.5.0/emulationstation-de-v3.5.0.zip"
+          SHA="9dcff4fc296936000b1e05c6dfc353a24db2a5a5ad78a8c851541f1df5741bdd"
+          curl --fail --location --retry 4 --retry-delay 3 "$URL" --output "$RUNNER_TEMP/esde-v3.5.0.zip"
+          printf '%s  %s\n' "$SHA" "$RUNNER_TEMP/esde-v3.5.0.zip" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/esde-source-unpack"
+          unzip -q "$RUNNER_TEMP/esde-v3.5.0.zip" -d "$RUNNER_TEMP/esde-source-unpack"
+          mv "$RUNNER_TEMP/esde-source-unpack/emulationstation-de-v3.5.0" "$GITHUB_WORKSPACE/esde-source"
+
+      - name: Download candidate ABI and dependency libraries
+        uses: actions/download-artifact@v4
+        with:
+          name: android-arm64-candidate-abi-audit
+          run-id: 47591202632
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-android-build-deps/abi
+
+      - name: Download FFmpeg headers
+        uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg-8.1.1-android-arm64-alternate-candidate
+          run-id: 47546478710
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-android-build-deps/ffmpeg
+
+      - name: Download FreeImage headers
+        uses: actions/download-artifact@v4
+        with:
+          name: freeimage-3.19.29-android-arm64-alternate-candidate
+          run-id: 47546130617
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-android-build-deps/freeimage
+
+      - name: Download FreeType headers
+        uses: actions/download-artifact@v4
+        with:
+          name: freetype-2.14.3-android-arm64-candidate
+          run-id: 47540812288
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-android-build-deps/freetype
+
+      - name: Download gettext and libiconv headers
+        uses: actions/download-artifact@v4
+        with:
+          name: gettext-1.0-libiconv-1.19-android-arm64-candidate
+          run-id: 47595159490
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-android-build-deps/gettext
+
+      - name: Download HarfBuzz headers
+        uses: actions/download-artifact@v4
+        with:
+          name: harfbuzz-14.2.1-android-arm64-candidate
+          run-id: 47590747660
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-android-build-deps/harfbuzz
+
+      - name: Download ICU headers
+        uses: actions/download-artifact@v4
+        with:
+          name: icu-78.3-android-arm64-candidate
+          run-id: 47590158689
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-android-build-deps/icu
+
+      - name: Download curl and libgit2 headers
+        uses: actions/download-artifact@v4
+        with:
+          name: openssl-4.0.1-curl-8.20.0-libgit2-1.9.4-android-arm64-candidate
+          run-id: 47543456358
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-android-build-deps/openssl-curl-libgit2
+
+      - name: Download Poppler C++ headers and libraries
+        uses: actions/download-artifact@v4
+        with:
+          name: poppler-26.06.0-android-arm64-candidate
+          run-id: 47600702557
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-android-build-deps/poppler
+
+      - name: Download pugixml headers
+        uses: actions/download-artifact@v4
+        with:
+          name: pugixml-1.15-android-arm64-candidate
+          run-id: 47540558591
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-android-build-deps/pugixml
+
+      - name: Fetch pinned SDL 2.30.7 source and Java host
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDL_DIR="$RUNNER_TEMP/SDL"
+          git clone --depth 1 --branch release-2.30.7 https://github.com/libsdl-org/SDL.git "$SDL_DIR"
+          test "$(git -C "$SDL_DIR" rev-parse HEAD)" = "9519b9916cd29a14587af0507292f2bd31dd5752"
+          mkdir -p android-host/app/src/sdl/java android-host/app/src/sdl/res
+          cp -a "$SDL_DIR/android-project/app/src/main/java/org" android-host/app/src/sdl/java/
+          cp -a "$SDL_DIR/android-project/app/src/main/res/." android-host/app/src/sdl/res/
+
+      - name: Stage ES-DE Android sources, headers, libraries and assets
+        run: |
+          python3 tools/prepare-esde-android-build.py \
+            --source esde-source \
+            --artifacts "$RUNNER_TEMP/esde-android-build-deps" \
+            --sdl "$RUNNER_TEMP/SDL"
+
+      - name: Build the real ES-DE native module and Android APK
+        run: gradle --no-daemon --max-workers=2 --console=plain :app:assembleDebug
+        working-directory: android-host
+
+      - name: Verify APK identity and native payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android-host/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='org.es_de.frontend.ds'"
+          unzip -l "$APK" | grep -E 'lib/arm64-v8a/lib(main|SDL2|es-pdf-convert|poppler|poppler-cpp|avcodec|freetype|harfbuzz)\.so'
+          mkdir -p android-full-build-output
+          cp "$APK" android-full-build-output/esde-dualscreen-arm64-v8a-debug.apk
+          sha256sum android-full-build-output/esde-dualscreen-arm64-v8a-debug.apk | tee android-full-build-output/sha256.txt
+          cat > android-full-build-output/build-scope.txt <<'EOF'
+          ES-DE source: v3.5.0 (pinned archive SHA-256 verified)
+          Android ABI: arm64-v8a
+          Android API: 29 minimum
+          SDL: 2.30.7 pinned commit
+          Native target: ES-DE CMake target main
+          Companion: not yet integrated; secondary display remains a placeholder
+          Touch: virtual overlay source staged; native UI pointer interaction not implemented
+          Validation: CI build/package inspection only; no AYN Thor runtime test
+          EOF
+
+      - name: Upload real ES-DE debug APK and build manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: esde-dualscreen-arm64-v8a-debug-apk
+          path: android-full-build-output/*
+          if-no-files-found: error
+          retention-days: 14
