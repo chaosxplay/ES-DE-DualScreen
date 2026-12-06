@@ -10,6 +10,20 @@ The real ES-DE Android debug APK has been built successfully in GitHub Actions f
 
 The APK is a build milestone, not a release or a hardware-validated application. Companion is integrated in the same APK, but both Activities and display placement have not yet been runtime-tested on AYN Thor. Direct native touch UI interaction is not implemented; the existing virtual-input overlay is a separate feature. Several dependency versions remain compatible candidates rather than confirmed copies of the exact upstream Android pins; licensing and redistribution review remains outstanding.
 
+## Thor runtime test: FreeImage SONAME packaging correction
+
+The first user installation test of build #21 confirmed that the APK installs and the integrated Companion launches on the configured lower display, but ES-DE failed before startup with Android's dynamic linker reporting that `libFreeImage.so` was missing from the namespace while loading `libmain.so`.
+
+Root cause: the native dependency assembly uses the CMake link filename `libfreeimage.so` (lowercase), while the ELF shared object advertises the runtime SONAME `libFreeImage.so` (uppercase I). Android resolves each `DT_NEEDED` entry by its exact, case-sensitive filename. The previous packaging step copied the CMake filename into `jniLibs`, so the required SONAME filename was absent even though the library binary was present under a differently cased name.
+
+Correction committed:
+- Keep the lowercase filename in the staged ES-DE CMake library directory so the existing upstream CMake link input remains unchanged.
+- Read each shared library's ELF SONAME with the pinned Android NDK `llvm-readelf`.
+- Stage runtime copies in `jniLibs` under the exact SONAME, rejecting conflicting binaries that claim the same SONAME.
+- Add APK verification that requires `libFreeImage.so`, confirms `libmain.so` requests that exact SONAME, and checks the complete packaged `DT_NEEDED` closure against APK libraries and Android system libraries.
+
+This addresses the reported startup blocker. A successful CI build and APK dependency audit will still need a second installation test on the Thor before ES-DE startup can be marked fixed.
+
 ## Planned CI characteristics
 
 - Standard GitHub-hosted Ubuntu runner.
