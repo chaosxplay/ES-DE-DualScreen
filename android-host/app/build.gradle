@@ -22,7 +22,6 @@ android {
     }
     buildTypes {
         debug {
-            applicationIdSuffix ".debug"
             versionNameSuffix "-debug"
         }
         release {
@@ -39,7 +38,7 @@ android {
     }
     externalNativeBuild {
         cmake {
-            path file("../../CMakeLists.txt")
+            path file("../../esde-source/CMakeLists.txt")
             version "3.28.1"
         }
     }
