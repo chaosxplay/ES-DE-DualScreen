@@ -31,6 +31,54 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/esde-candidate-artifacts/sdl-host
 
+      - name: Download FreeImage candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: freeimage-3.19.29-android-arm64-alternate-candidate
+          run-id: 47546130617
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/freeimage
+
+      - name: Download FFmpeg candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg-8.1.1-android-arm64-alternate-candidate
+          run-id: 47546478710
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/ffmpeg
+
+      - name: Download gettext and libiconv candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: gettext-1.0-libiconv-1.19-android-arm64-candidate
+          run-id: 47547033543
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/gettext
+
+      - name: Download Poppler candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: poppler-26.06.0-android-arm64-candidate
+          run-id: 47589839734
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/poppler
+
+      - name: Download ICU 78.3 candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: icu-78.3-android-arm64-candidate
+          run-id: 47590158689
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/icu
+
+      - name: Download HarfBuzz candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: harfbuzz-14.2.1-android-arm64-candidate
+          run-id: 47590747660
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-candidate-artifacts/harfbuzz
+
       - name: Download in-tree dependencies
         uses: actions/download-artifact@v4
         with:
@@ -110,8 +158,8 @@ jobs:
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "ndk;25.2.9519653"
-          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/25.2.9519653" >> "$GITHUB_ENV"
+          "$SDKMANAGER" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Audit ELF architecture and shared dependencies
         run: bash tools/audit-android-candidate-libraries.sh
