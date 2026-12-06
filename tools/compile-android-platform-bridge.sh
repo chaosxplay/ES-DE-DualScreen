@@ -22,7 +22,7 @@ unzip -q "$ARCHIVE" -d "$SOURCE_ROOT"
 SOURCE_DIR="$(find "$SOURCE_ROOT" -mindepth 1 -maxdepth 1 -type d -print -quit)"
 test -f "$SOURCE_DIR/es-core/src/Log.h"
 cp "$GITHUB_WORKSPACE/android-host/native/PlatformUtilAndroid.h" "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.h"
-cp "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.cpp" "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.cpp"
+cp "$GITHUB_WORKSPACE/android-host/native/PlatformUtilAndroid.cpp" "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.cpp"
 
 git clone --depth 1 --branch "$SDL_TAG" https://github.com/libsdl-org/SDL.git "$SDL_DIR"
 test "$(git -C "$SDL_DIR" rev-parse HEAD)" = "$SDL_COMMIT"
