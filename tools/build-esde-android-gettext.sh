@@ -72,6 +72,8 @@ if [[ -f "$ICONV_PREFIX/lib/libcharset.so" ]]; then
   cp -L "$ICONV_PREFIX/lib/libcharset.so" "$OUT/libcharset.so"
 fi
 cp -a "$GETTEXT_SOURCE/gettext-runtime/intl/." "$OUT/include/intl/"
+test -s "$GETTEXT_PREFIX/include/libintl.h"
+cp "$GETTEXT_PREFIX/include/libintl.h" "$OUT/include/libintl.h"
 cp -a "$ICONV_PREFIX/include/." "$OUT/include/iconv/"
 cp "$GETTEXT_SOURCE/COPYING" "$OUT/COPYING-gettext-package"
 cp "$ICONV_SOURCE/COPYING.LIB" "$OUT/COPYING-libiconv"
