@@ -70,9 +70,9 @@ jobs:
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-34" "ndk;25.2.9519653"
+          "$SDKMANAGER" "platforms;android-34" "ndk;27.2.12479018"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/25.2.9519653" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
           CMAKE_ARCHIVE="$RUNNER_TEMP/cmake-3.28.1-linux-x86_64.tar.gz"
           CMAKE_HASHES="$RUNNER_TEMP/cmake-3.28.1-SHA-256.txt"
           curl --fail --location --retry 4 --retry-delay 3 https://cmake.org/files/v3.28/cmake-3.28.1-linux-x86_64.tar.gz --output "$CMAKE_ARCHIVE"
