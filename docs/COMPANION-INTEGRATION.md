@@ -144,7 +144,22 @@ This confirms build-time integration, source/resource inclusion and manifest/DEX
 
 ### Remaining integration work
 
-- Provide a visible settings entry to open the host's physical display mapping/layout screen; the current display setup Activity is not yet linked from the integrated Companion settings UI.
-- Connect Companion's display resolution and app-launch paths to the host's authoritative display-role mapping rather than relying only on its first-other-display shortcut.
+- A visible **Configure dual-screen layout** entry is now injected into Companion's UI settings. It opens the host-owned `DisplaySetupActivity`, where the user can map detected displays to physical upper/lower roles and choose either ES-DE/Companion layout. The localized label is present in English, Simplified Chinese and Taiwan Traditional Chinese.
+- Companion's `SecondaryDisplayResolver` still uses its upstream first-other-display rule. On the target two-display Thor this resolves the only other screen; devices with more than two displays will need a direct connection to the host's authoritative mapping.
 - Test game start/exit, Companion persistence, focus behavior and optional Thor privileged features on the actual device.
 - Verify the Chinese strings in the installed APK on device and review all third-party redistribution obligations before publishing a release.
+
+### Display setup entry and latest combined APK
+
+The preparation script now inserts a `DualScreenLayoutSetting` button into Companion's localized UI settings. It launches the host Activity by explicit component name, avoiding a reverse Gradle dependency from the Companion library to the host app. The button label is merged into the English fallback, Simplified Chinese and Taiwan Traditional Chinese resources.
+
+The host's `DualDisplayManager` discovers active displays through `DisplayManager`, persists the user's physical upper/lower mapping and selected layout, and `LauncherActivity` starts the Companion and ES-DE Activities on the assigned displays using `ActivityOptions.setLaunchDisplayId()`.
+
+Latest full build with this settings entry:
+
+- [Full build run #16](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47607717490)
+- [APK artifact](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47607717490/artifacts/15970061584)
+- APK SHA-256: `ccab6f61bc40ef33cd0493a5cae57f28c8b1cdda8e7f6d0f0f7e4bf0cbabf2cf`
+- CI verified `dual_screen_setup` in the APK resources and both `zh-rCN` and `zh-rTW` resource configurations.
+
+The display manager and launch wiring are compile/package verified only. Actual placement, visibility, touch routing, and focus behavior still require an AYN Thor runtime test.
