@@ -132,3 +132,13 @@ The host Java/manifest integration has been compiled successfully in GitHub Acti
 - Verified native payload: SDL2 and a test `libmain.so` for `arm64-v8a`.
 
 **Scope limitation:** the probe uses a tiny test `SDL_main`, not ES-DE's C++ sources. It proves that the host activities, manifest, SDL 2.30.7 template and Android packaging compile together. It does not prove that ES-DE's native module builds, that the two activities can be placed correctly on the AYN Thor, or that OEM task/focus policy will preserve both screens. The Companion placeholder is not the Companion application.
+
+The tracked `android-host/` Gradle project itself has also passed a Java-only CI compile using Gradle 8.9, AGP 8.7.3, JDK 17 and the pinned SDL 2.30.7 Java support classes:
+
+- Workflow: [Android host Gradle probe run #1](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47592151334)
+- Artifact: [esde-host-gradle-project-probe](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47592151334/artifacts/15963217421)
+- Verified package: `org.es_de.frontend.ds`
+
+The host scaffold now also has a basic display-setup screen so a user can select which detected physical display is upper/lower and choose the normal or inverse layout. The first-run mapping is a convenience fallback (Android default display plus the first secondary display), not a permanent numeric-ID assumption.
+
+This Gradle probe deliberately sets `HOST_PROBE` to skip the ES-DE native CMake target. It verifies the tracked Gradle/manifest/Java project, not the native application build.
