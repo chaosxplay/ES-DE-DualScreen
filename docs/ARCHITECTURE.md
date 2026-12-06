@@ -91,3 +91,17 @@ The final Gradle/CMake layout will be determined after the Android source and de
 - Companion package/manifest/provider assumptions.
 - OEM-specific secondary-display Activity/task restrictions.
 - Native touch hit testing across the existing ES-DE UI.
+
+## Shared physical display-role contract
+
+The Android host owns the physical upper/lower mapping and the selected application layout. It resolves these into logical ES-DE and Companion display IDs and persists them in the app-private SharedPreferences file:
+
+- Preferences file: `dual_display_settings`
+- `esde_display_id`: currently resolved physical display ID for ES-DE
+- `companion_display_id`: currently resolved physical display ID for Companion
+- `upper_display_id` / `lower_display_id`: user-selected physical mapping
+- `layout`: `ESDE_UPPER_COMPANION_LOWER` or `COMPANION_UPPER_ESDE_LOWER`
+
+The integrated Companion module reads `esde_display_id` when resolving its secondary display. If that display is connected and differs from Companion's current display, it is preferred over the upstream "first display other than current" heuristic. If the host mapping is absent, stale, or points at the current display, Companion retains the upstream fallback behavior.
+
+This is a same-application, same-UID preference contract; it does not require an exported provider or privileged permission. It improves multi-display selection determinism but does not itself guarantee Android will honor `ActivityOptions.setLaunchDisplayId()` on every OEM/device policy.
