@@ -10,6 +10,7 @@ ARCHIVE="$WORK_DIR/esde-v3.5.0.zip"
 SOURCE_ROOT="$WORK_DIR/source"
 SDL_DIR="$WORK_DIR/SDL"
 INCLUDE_ROOT="$WORK_DIR/include"
+ARTIFACT_ROOT="${RUNNER_TEMP:-/tmp}/esde-overlay-deps"
 API=29
 TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
 
@@ -23,6 +24,7 @@ SOURCE_DIR="$(find "$SOURCE_ROOT" -mindepth 1 -maxdepth 1 -type d -print -quit)"
 test -f "$SOURCE_DIR/es-core/src/Log.h"
 cp "$GITHUB_WORKSPACE/android-host/native/PlatformUtilAndroid.h" "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.h"
 cp "$GITHUB_WORKSPACE/android-host/native/PlatformUtilAndroid.cpp" "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.cpp"
+python3 "$GITHUB_WORKSPACE/tools/prepare-esde-android-overlay.py" "$SOURCE_DIR"
 cp "$GITHUB_WORKSPACE/android-host/native/InputOverlay.h" "$SOURCE_DIR/es-core/src/InputOverlay.h"
 cp "$GITHUB_WORKSPACE/android-host/native/InputOverlay.cpp" "$SOURCE_DIR/es-core/src/InputOverlay.cpp"
 
@@ -71,7 +73,31 @@ CXX="$TOOLCHAIN/aarch64-linux-android$API-clang++"
   -I"$SOURCE_DIR/external/rapidjson/include" \
   -I"$INCLUDE_ROOT" \
   -I"$INCLUDE_ROOT/SDL2" \
+  -I"$ARTIFACT_ROOT/freetype/include" \
+  -I"$ARTIFACT_ROOT/harfbuzz/include/harfbuzz" \
   "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.cpp"
+
+for source in \
+  "$SOURCE_DIR/es-core/src/InputOverlayModel.cpp" \
+  "$SOURCE_DIR/es-core/src/InputOverlay.cpp"; do
+  "$CXX" \
+    --target=aarch64-linux-android$API \
+    --sysroot="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot" \
+    -std=c++17 -fPIC -fsyntax-only \
+    -D__ANDROID__ \
+    -DANDROID_APPLICATION_ID='"org.es_de.frontend.ds"' \
+    -I"$SOURCE_DIR/es-core/src" \
+    -I"$SOURCE_DIR/es-app/src" \
+    -I"$SOURCE_DIR/external/utfcpp/source" \
+    -I"$SOURCE_DIR/external/glm" \
+    -I"$SOURCE_DIR/external/pugixml/src" \
+    -I"$SOURCE_DIR/external/rapidjson/include" \
+    -I"$INCLUDE_ROOT" \
+    -I"$INCLUDE_ROOT/SDL2" \
+    -I"$ARTIFACT_ROOT/freetype/include" \
+    -I"$ARTIFACT_ROOT/harfbuzz/include/harfbuzz" \
+    "$source"
+done
 
 "$CXX" \
   --target=aarch64-linux-android$API \
@@ -99,6 +125,6 @@ Android API: $API
 Target: arm64-v8a
 Files syntax-checked: PlatformUtilAndroid.cpp and InputOverlay.cpp
 JNI Activity package: org.esde.frontend.ds.EsdeActivity
-Result: C++ syntax-only compile passed; no ES-DE application link performed.
+Result: Android platform bridge and touch overlay C++ syntax-only compiles passed; no ES-DE application link performed.
 EOF
 echo "PlatformUtilAndroid.cpp and InputOverlay.cpp syntax checks passed for arm64-v8a."
