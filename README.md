@@ -31,7 +31,7 @@
 | Companion source baseline used by localization project | `8789c5723e6aa553841f5f0f67840e1c03eff472` |
 | Android application ID target | `org.es_de.frontend.ds` |
 
-These are project starting points, not a claim that the components have already been integrated or built together.
+The ES-DE native frontend and project Android host have now been built together in a CI debug APK. Companion remains a separate pending integration milestone.
 
 ## Current status
 
@@ -55,7 +55,7 @@ Work will proceed in verifiable stages:
 4. Integrate the Companion application module.
 5. Implement dynamic dual-display placement and focus/lifecycle coordination.
 6. Add native touch UI interaction while preserving the virtual input overlay.
-7. Build, test, and publish APK artifacts only after the workflow genuinely builds the application.
+7. Install and validate the debug APK on AYN Thor, integrate Companion and direct touch UI, then consider a release only after device and license checks.
 
 Probe artifacts: [SDL2 Android Host Probe run #7](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47545130481) and [Android in-tree dependencies run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540056623), plus [pugixml candidate run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540558591) and [FreeType candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47540812288), plus [HarfBuzz candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541088387) and [ICU candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47541788977), plus [OpenSSL/curl/libgit2 candidate run #5](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47543456358) and [libjpeg-turbo candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47543910516), plus [libpng/OpenJPEG candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47544280070), plus [libtiff candidate run #2](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47544553992) (temporary artifact retention).
 
