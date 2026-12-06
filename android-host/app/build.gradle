@@ -16,7 +16,7 @@ android {
                 cmake {
                     arguments "-DANDROID_STL=c++_shared", "-DGLES=ON", "-DGL=OFF",
                               "-DAPPLICATION_UPDATER=OFF",
-                              "-DANDROID_APPLICATION_ID=org.es_de.frontend.ds"
+                              "-DANDROID_APPLICATION_ID=org.es_de.frontend.ds", "-DANDROID_VERSION_CODE=1"
                     targets "main"
                 }
             }
