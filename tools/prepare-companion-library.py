@@ -58,6 +58,71 @@ def merge_localized_strings(base_file: Path, localization_file: Path) -> None:
     print(f"Merged {added} localization fallback resources into {base_file}")
 
 
+def add_string_resource(resource_file: Path, name: str, value: str) -> None:
+    tree = ET.parse(resource_file)
+    root = tree.getroot()
+    existing = next(
+        (item for item in list(root) if item.tag == "string" and item.attrib.get("name") == name),
+        None,
+    )
+    if existing is not None:
+        if existing.text != value:
+            raise SystemExit(f"Conflicting {name} resource in {resource_file}")
+        return
+    item = ET.SubElement(root, "string", {"name": name})
+    item.text = value
+    ET.indent(tree, space="    ")
+    tree.write(resource_file, encoding="utf-8", xml_declaration=True)
+
+
+def add_display_setup_entry(ui_file: Path) -> None:
+    source = ui_file.read_text(encoding="utf-8")
+    package_line = "package com.esde.companion.ui.settings"
+    if source.count(package_line) != 1:
+        raise SystemExit("Could not locate Companion UI settings package declaration")
+
+    required_imports = [
+        "import android.content.Intent",
+        "import androidx.compose.material3.Button",
+        "import androidx.compose.ui.res.stringResource",
+        "import com.esde.companion.R",
+    ]
+    for import_line in required_imports:
+        if import_line not in source:
+            source = source.replace(package_line, package_line + "\n\n" + import_line, 1)
+
+    app_language_anchor = "        AppLanguagePicker()\n"
+    if source.count(app_language_anchor) != 1:
+        raise SystemExit("Could not locate the localized AppLanguagePicker in UISettingsContent")
+    source = source.replace(
+        app_language_anchor,
+        app_language_anchor + "        DualScreenLayoutSetting()\n",
+        1,
+    )
+
+    source += """
+
+/** Opens the host-owned screen mapping UI without introducing a reverse module dependency. */
+@Composable
+private fun DualScreenLayoutSetting() {
+    val context = LocalContext.current
+    Button(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = {
+            val intent = Intent().setClassName(
+                context,
+                "org.esde.frontend.ds.DisplaySetupActivity",
+            )
+            context.startActivity(intent)
+        },
+    ) {
+        Text(text = stringResource(R.string.dual_screen_setup))
+    }
+}
+"""
+    ui_file.write_text(source, encoding="utf-8")
+
+
 def convert_manifest(manifest: Path) -> None:
     ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
     ET.register_namespace("tools", "http://schemas.android.com/tools")
@@ -198,6 +263,25 @@ def main() -> None:
     )
     for qualifier in ("values-zh-rCN", "values-zh-rTW"):
         copy_tree(localization_res / qualifier, upstream_res / qualifier)
+
+    add_string_resource(
+        upstream_res / "values/strings.xml",
+        "dual_screen_setup",
+        "Configure dual-screen layout",
+    )
+    add_string_resource(
+        upstream_res / "values-zh-rCN/strings.xml",
+        "dual_screen_setup",
+        "配置双屏布局",
+    )
+    add_string_resource(
+        upstream_res / "values-zh-rTW/strings.xml",
+        "dual_screen_setup",
+        "設定雙螢幕版面",
+    )
+    add_display_setup_entry(
+        staged_upstream / "app/src/main/java/com/esde/companion/ui/settings/UISettingsContent.kt"
+    )
 
     # Integrate the application bootstrap with the host Application subclass.
     app_class = staged_upstream / "app/src/main/java/com/esde/companion/CompanionApplication.kt"
