@@ -65,12 +65,14 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 
 ## M3 — Companion integration
 
-- [ ] Convert the pinned Companion app module into a library/integrated module where technically and legally appropriate.
-- [ ] Reconcile manifest components, providers, authorities, application initialization, permissions, and package-name assumptions.
-- [ ] Preserve the Chinese localization resources and source patch process.
-- [ ] Integrate Companion as an internal activity/screen, not a second separately installed app.
+- [x] Convert the pinned Companion 1.1.2 app module into an Android library using the pinned AGP/Kotlin toolchain.
+- [x] Reconcile manifest components, FileProvider authority, Application initialization, permissions, and ES-DE package-name assumptions for the combined APK.
+- [x] Preserve the Chinese localization resources and source patch process using pinned upstream/localization commits.
+- [x] Integrate Companion as an internal Activity, not a second separately installed app.
+- [x] Build and verify a single APK containing the real ES-DE native module and the Chinese-localized Companion library in GitHub Actions.
+- [ ] Runtime-verify that both Activities launch on their assigned AYN Thor displays and that both layouts work.
 
-**Exit criteria:** one APK contains both ES-DE and Companion, and both screens can be opened independently.
+**Exit criteria:** one APK contains both ES-DE and Companion, and both screens can be opened independently on the target device.
 
 ## M4 — Dual-display management
 
