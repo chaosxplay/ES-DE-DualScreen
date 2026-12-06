@@ -163,3 +163,15 @@ The Java layer passed the tracked Gradle project probe and the SDL host probe af
 - [SDL host probe run #15](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593527837)
 
 These are compile/package checks only. Runtime behavior, SAF/all-files access, resource copying, emulator intent compatibility, and the Thor display-routing behavior remain unverified on hardware. The RetroAchievements core query currently returns the non-blocking unknown/timeout code, and the additional-media flag is not yet used by installed-app enumeration.
+
+## Android virtual-input overlay source restoration
+
+The public ES-DE 3.5.0 source archive omits the Android `InputOverlay` files, but the Android CMake branch expects them. This repository now carries an MIT-licensed overlay implementation adapted from ES-DE-Plus commit `ab78beb80bdcfc56c4ec9f9f052f95216fe6da08`, together with its platform-independent model. A staging script copies the files into the ES-DE source tree, adds the model translation unit to CMake, and adds a renderer geometry adapter based on the existing ES-DE renderer state.
+
+The overlay's upstream-only cancellation calls were replaced with releases dispatched through the public ES-DE `InputConfig` and `Window::input()` APIs. The platform bridge, overlay model, and overlay renderer source all pass Android NDK syntax-only compilation:
+
+- Workflow: [Android platform bridge and overlay syntax check run #19](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47595417918)
+- Artifact: [compile manifest](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47595417918/artifacts/15964357173)
+- ABI: `arm64-v8a`; Android API: 29; NDK: 27.2.12479018.
+
+This is a source-level syntax check only. The ES-DE CMake target has not yet linked with the overlay, and visual behavior, touch routing, and stuck-input recovery have not yet been tested on AYN Thor. Direct manipulation of ES-DE menus and lists is a separate feature and is not provided by the virtual overlay.
