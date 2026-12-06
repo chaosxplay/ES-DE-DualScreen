@@ -43,7 +43,7 @@ CXX="$TOOLCHAIN/aarch64-linux-android$API-clang++"
   -I"$SOURCE_DIR/external/rapidjson/include" \
   -I"$INCLUDE_ROOT" \
   -I"$INCLUDE_ROOT/SDL2" \
-  "$GITHUB_WORKSPACE/android-host/native/PlatformUtilAndroid.cpp"
+  "$SOURCE_DIR/es-core/src/utils/PlatformUtilAndroid.cpp"
 
 mkdir -p "$GITHUB_WORKSPACE/platform-bridge-compile-output"
 cat > "$GITHUB_WORKSPACE/platform-bridge-compile-output/compile-manifest.txt" <<EOF
