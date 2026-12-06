@@ -52,6 +52,13 @@ public final class CompanionPlaceholderActivity extends Activity {
         root.addView(swap, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        Button configure = new Button(this);
+        configure.setText("Configure physical displays");
+        configure.setOnClickListener(view ->
+                startActivity(new android.content.Intent(this, DisplaySetupActivity.class)));
+        root.addView(configure, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
         setContentView(root);
     }
 }
