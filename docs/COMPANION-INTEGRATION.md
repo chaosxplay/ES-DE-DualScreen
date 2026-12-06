@@ -112,3 +112,39 @@ This is a useful integration boundary. The combined application should keep the 
 7. Connect Companion's display resolver to the shared DualDisplay manager.
 8. Remove root-shell dependence from dual-screen-critical behavior.
 9. Build the merged manifest and APK in CI; then test on AYN Thor.
+
+## Implemented library integration and CI verification
+
+The pinned Companion source is now staged reproducibly as an Android library module by `tools/prepare-companion-library.py`. The CI workflow checks out exact commits rather than following moving branches:
+
+- Upstream: `RobZombie9043/es-de-companion@8789c5723e6aa553841f5f0f67840e1c03eff472` (1.1.2, MIT)
+- Localization: `chaosxplay/ES-DE-Companion-Chinese@919fdf1beaf6b465f79ef7d8b72a77e227b668d8`
+- SDL Android Java host: `libsdl-org/SDL@9519b9916cd29a14587af0507292f2bd31dd5752` (2.30.7)
+
+The staging script runs the localization repository's verified `tools/apply_source_patches.py`, merges its English fallback resource additions, and copies the Simplified Chinese and Taiwan Traditional Chinese resource sets into the generated module. It then:
+
+- Converts the Companion `app` module into a `com.android.library` module while preserving the `com.esde.companion` namespace.
+- Removes the Companion Application class declaration from the library manifest and removes the standalone LAUNCHER/HOME intent filters from `.ui.MainActivity`; the Activity becomes internal (`exported=false`).
+- Preserves the receiver, Thor accessibility service, FileProvider and permission declarations for the combined manifest to merge.
+- Makes `CompanionApplication` extensible; the host `DualScreenApplication` inherits it so the original `AppContainer` and Coil singleton image loader initialize.
+- Redirects the in-app update repository to `chaosxplay/ES-DE-DualScreen`, avoiding the standalone Companion APK updater.
+- Changes the Companion "launch ES-DE" package target to `org.es_de.frontend.ds`.
+- Includes the upstream MIT license notice in the generated module's APK assets.
+
+The root build now uses the Companion-pinned Gradle 9.5.0 / AGP 9.3.2 / Kotlin 2.2.10 toolchain. The AGP 9 compatibility flags `android.builtInKotlin=false` and `android.newDsl=false` are retained because the pinned Companion build applies the external Kotlin Android plugin and uses the legacy Android DSL.
+
+### Successful CI results
+
+1. [Companion library integration probe](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47606355907) — built a single host APK containing the Companion library, verified the package ID, Companion DEX package and merged internal Activity declaration.
+2. [Full ES-DE + Companion APK build](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47606355879) — built the real ES-DE native module and the localized Companion library together into one arm64-v8a debug APK.
+3. [Full debug APK artifact](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47606355879/artifacts/15969855547).
+4. APK SHA-256: `4f84d3e443c5d031f450b97407236204b921e9d0e4f69cfd792258d1819eff0f`.
+
+This confirms build-time integration, source/resource inclusion and manifest/DEX packaging. It does **not** prove that the activities are correctly placed on the two physical AYN Thor displays, that the Companion UI starts without runtime exceptions, or that its external-storage and accessibility features work in the combined package. Those remain device-validation tasks.
+
+### Remaining integration work
+
+- Provide a visible settings entry to open the host's physical display mapping/layout screen; the current display setup Activity is not yet linked from the integrated Companion settings UI.
+- Connect Companion's display resolution and app-launch paths to the host's authoritative display-role mapping rather than relying only on its first-other-display shortcut.
+- Test game start/exit, Companion persistence, focus behavior and optional Thor privileged features on the actual device.
+- Verify the Chinese strings in the installed APK on device and review all third-party redistribution obligations before publishing a release.
