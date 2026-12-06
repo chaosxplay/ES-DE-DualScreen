@@ -144,7 +144,7 @@ cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
   -DBUILD_MANUAL_TESTS=OFF \
   -DRUN_GPERF_IF_PRESENT=OFF
 
-cmake --build "$BUILD_DIR" --target poppler --parallel 2
+cmake --build "$BUILD_DIR" --target poppler poppler-cpp --parallel 2
 cmake --build "$BUILD_DIR" --target install --parallel 2
 
 POPPLER_LIB="$(find "$PREFIX/lib" -type f -name 'libpoppler.so*' -print -quit)"
@@ -215,7 +215,7 @@ CMake: 3.28.1
 Build type: Release shared library
 Font backend: Android
 Enabled codecs: JPEG, OpenJPEG 2.5.4, TIFF 4.7.1, PNG 1.6.58, FreeType 2.14.3, zlib
-Disabled: utilities, C++ wrapper, GLib, Qt, Boost, LCMS, curl, NSS, GPGME
+Enabled: C++ wrapper (required by ES-DE es-pdf-convert), JPEG, OpenJPEG 2.5.4, TIFF 4.7.1, PNG 1.6.58, FreeType 2.14.3, zlib; disabled: utilities, GLib, Qt, Boost, LCMS, curl, NSS, GPGME
 License: GPL-2.0-or-later; include source and license when redistributing
 Compatibility status: candidate only; not yet linked into ES-DE
 EOF
