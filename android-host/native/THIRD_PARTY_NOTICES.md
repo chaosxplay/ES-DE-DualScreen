@@ -33,3 +33,18 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
+
+## Android touch overlay
+
+Files:
+- `input-overlay/InputOverlay.h`
+- `input-overlay/InputOverlay.cpp`
+- `input-overlay/InputOverlayModel.h`
+- `input-overlay/InputOverlayModel.cpp`
+
+Source: https://github.com/sayenah/ES-DE-Plus
+Pinned commit: `ab78beb80bdcfc56c4ec9f9f052f95216fe6da08`
+
+The overlay is adapted to the ES-DE 3.5.0 Android call surface. The platform-independent geometry/model code is retained; the rendering bridge obtains the current viewport and drawable geometry from the ES-DE renderer. Calls to ES-DE-Plus-only touch cancellation APIs were replaced with a release path using the public ES-DE input/window interfaces. The full overlay integration is still under compile and runtime validation.
+
+License: MIT. Copyright and permission notice are the same as the ES-DE-Plus license reproduced above.
