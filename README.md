@@ -90,3 +90,5 @@ Dual-display Android host probe: [GitHub Actions run #1](https://github.com/chao
 The tracked Android host Gradle project also compiles in Java-only CI probe mode: [Android host Gradle project probe](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47592151334). This validates the host Gradle configuration and Activity sources, but skips the ES-DE native CMake target.
 
 Android platform bridge: [NDK syntax check run #4](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593003288) passed against the ES-DE 3.5.0 source headers. The JNI Java methods and full native link/runtime validation remain outstanding.
+
+The Android host now contains the initial Java JNI platform bridge and storage setup screen. CI compilation checks: [Gradle host run #11](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593527856) and [SDL host run #15](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593527837). These remain host probes, not an ES-DE build.
