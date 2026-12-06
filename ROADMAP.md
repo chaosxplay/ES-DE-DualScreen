@@ -50,7 +50,8 @@ This roadmap tracks engineering milestones. A milestone is complete only when it
 - [x] Add the project-owned Gradle/manifest/Activity host scaffold, runtime display-role manager and display mapping screen.
 - [x] Compile the tracked host Gradle project (Java-only probe) and separately compile it with the pinned SDL 2.30.7 native host template using a test native entry point.
 - [ ] Design and implement the production Android application host and JNI boundary around the validated SDL2 template.
-- [ ] Implement the Android platform functions required by the ES-DE core.
+- [x] Add an MIT-licensed clean-room Android C++ platform bridge adapted from ES-DE-Plus and syntax-check it against the ES-DE 3.5.0 headers with the Android NDK.
+- [ ] Implement and validate the Java JNI methods and storage/resource/game-launch behavior required by the ES-DE core.
 - [ ] Implement lifecycle, storage/SAF permissions, input, media, and emulator launch integration as required by the inspected source.
 - [ ] Restore or replace Android touch virtual-input overlay functionality where required.
 - [ ] Build and launch a minimal ES-DE Android application.
