@@ -97,7 +97,10 @@ s = p.read_text()
 old = "std::ranges::sort("
 if s.count(old) != 2:
     raise SystemExit(f"Expected exactly two std::ranges::sort calls, found {s.count(old)}")
-p.write_text(s.replace(old, "std::sort("))
+s = s.replace(old, "std::sort(")
+s = s.replace("std::sort(locaTable, cmpTrueTypeLocaOffsetFunctor());", "std::sort(locaTable.begin(), locaTable.end(), cmpTrueTypeLocaOffsetFunctor());")
+s = s.replace("std::sort(locaTable, cmpTrueTypeLocaIdxFunctor());", "std::sort(locaTable.begin(), locaTable.end(), cmpTrueTypeLocaIdxFunctor());")
+p.write_text(s)
 PY
 
 export PKG_CONFIG_PATH="$DEPS_PREFIX/lib/pkgconfig"
@@ -198,7 +201,7 @@ done <<< "$needed"
 
 cat > "$OUT/build-manifest.txt" <<EOF
 Dependency: Poppler
-Version: 26.06.0 (two std::ranges::sort calls patched to std::sort for NDK r25 libc++ compatibility)
+Version: 26.06.0 (two std::ranges::sort calls patched to iterator-based std::sort for NDK r25 libc++ compatibility)
 Source archive: poppler-26.06.0.tar.xz
 Source archive SHA-256: $POPPLER_SHA256
 Android ABI: $ABI
