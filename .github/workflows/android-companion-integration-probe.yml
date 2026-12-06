@@ -1,0 +1,97 @@
+name: Companion Library Integration Probe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-companion-integration-probe.yml"
+      - "tools/prepare-companion-library.py"
+      - "android-host/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: companion-integration-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Stage Chinese Companion library and compile merged APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out DualScreen project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 9.5.0
+        uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3
+        with:
+          gradle-version: "9.5.0"
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+
+      - name: Check out pinned Companion upstream and Chinese localization
+        shell: bash
+        run: |
+          set -euo pipefail
+          UPSTREAM="$RUNNER_TEMP/esde-companion-upstream"
+          LOCALIZATION="$RUNNER_TEMP/esde-companion-chinese"
+          git clone https://github.com/RobZombie9043/es-de-companion.git "$UPSTREAM"
+          git -C "$UPSTREAM" checkout --detach 8789c5723e6aa553841f5f0f67840e1c03eff472
+          test "$(git -C "$UPSTREAM" rev-parse HEAD)" = "8789c5723e6aa553841f5f0f67840e1c03eff472"
+          git clone https://github.com/chaosxplay/ES-DE-Companion-Chinese.git "$LOCALIZATION"
+          git -C "$LOCALIZATION" checkout --detach 919fdf1beaf6b465f79ef7d8b72a77e227b668d8
+          test "$(git -C "$LOCALIZATION" rev-parse HEAD)" = "919fdf1beaf6b465f79ef7d8b72a77e227b668d8"
+          python3 tools/prepare-companion-library.py \
+            --upstream "$UPSTREAM" \
+            --localization "$LOCALIZATION" \
+            --destination android-host/companion \
+            --app-version 0.1.0-dev
+
+      - name: Compile host and Companion library into one APK
+        run: gradle --no-daemon --max-workers=2 --console=plain -PHOST_PROBE :app:assembleDebug
+        working-directory: android-host
+
+      - name: Verify merged manifest and Companion classes
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android-host/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='org.es_de.frontend.ds'"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" dex packages "$APK" | grep -F "com.esde.companion"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | grep -F "com.esde.companion.ui.MainActivity"
+          mkdir -p companion-integration-output
+          cp "$APK" companion-integration-output/esde-dualscreen-companion-integration-probe.apk
+          sha256sum companion-integration-output/esde-dualscreen-companion-integration-probe.apk | tee companion-integration-output/sha256.txt
+          cat > companion-integration-output/scope.txt <<'EOF'
+          This probe contains the pinned ES-DE Companion 1.1.2 source as a library module.
+          Chinese localization patches and zh-CN/zh-TW resources are applied from the pinned localization repository.
+          The host Application inherits CompanionApplication.
+          The package ID is org.es_de.frontend.ds.
+          ES-DE native code is intentionally omitted in HOST_PROBE mode.
+          This is a compile/manifest integration probe, not a full ES-DE release APK.
+          EOF
+
+      - name: Upload merged Companion integration probe
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: esde-dualscreen-companion-integration-probe
+          path: companion-integration-output/*
+          if-no-files-found: error
+          retention-days: 14
