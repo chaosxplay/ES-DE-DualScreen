@@ -175,3 +175,45 @@ The overlay's upstream-only cancellation calls were replaced with releases dispa
 - ABI: `arm64-v8a`; Android API: 29; NDK: 27.2.12479018.
 
 This is a source-level syntax check only. The ES-DE CMake target has not yet linked with the overlay, and visual behavior, touch routing, and stuck-input recovery have not yet been tested on AYN Thor. Direct manipulation of ES-DE menus and lists is a separate feature and is not provided by the virtual overlay.
+
+
+## First full ES-DE Android APK build
+
+The first real ES-DE Android debug APK was built successfully by the new full-build workflow:
+
+- Workflow: [Build ES-DE DualScreen Android APK run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47601964311)
+- Artifact: [esde-dualscreen-arm64-v8a-debug-apk](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47601964311/artifacts/15967497265)
+- Application ID: `org.es_de.frontend.ds`
+- ABI: `arm64-v8a`
+- Minimum Android API: 29
+- APK SHA-256: `7a7ecfa9b8f32862cf5db607c499d4630ea212c648c190da4d74246438f46d4e`
+
+This is the first CI result that compiles the real ES-DE 3.5.0 Android CMake target `main`, rather than a test SDL entry point. The build also links the project Android platform bridge, the restored virtual-input overlay, the PDF converter and the current native dependency candidate set. APK inspection confirmed `libmain.so`, `libSDL2.so`, `libes-pdf-convert.so`, `libpoppler.so`, `libpoppler-cpp.so`, FFmpeg, FreeImage, FreeType, HarfBuzz, curl, libgit2, gettext, ICU, pugixml and the Android C++ runtime are packaged for arm64-v8a. The generated `en_US` and `zh_CN` gettext catalogs, fonts, resources and themes are also present in the APK assets.
+
+### Build-time source preparation
+
+The full build workflow uses the verified ES-DE 3.5.0 source archive and stages the missing Android-specific inputs at build time. It does not commit the unpacked ES-DE source tree or dependency binaries to this repository.
+
+The staging script:
+- copies the project-owned `PlatformUtilAndroid.h/.cpp` into `es-core/src/utils`;
+- applies the MIT virtual-input overlay/model and renderer-geometry adapter using `prepare-esde-android-overlay.py`;
+- changes the Android application-ID compile definition to `org.es_de.frontend.ds`;
+- enables host-side gettext catalog generation so the Android APK contains compiled message catalogs;
+- stages the pinned/candidate headers and libraries into the exact include and link paths expected by ES-DE 3.5.0;
+- packages the ES-DE resources, themes, fonts and locale files as Android assets.
+
+The first full build exposed one packaging-only issue: `libc++_shared.so` was supplied both through `jniLibs` and the NDK CMake output. The staging script now excludes that duplicate and lets the Android Gradle Plugin package the NDK runtime once. The subsequent build, APK package verification and artifact upload all passed.
+
+### Remaining limitations
+
+This build is not yet a completed dual-screen release:
+
+- The second-screen activity is still `CompanionPlaceholderActivity`; the Chinese-localized Companion module is not integrated.
+- The dual-display manager and launch routing have not been runtime-tested on AYN Thor.
+- The JNI bridge, storage setup, emulator intent launch, and return-from-game lifecycle have only compile/package coverage, not device validation.
+- The restored virtual-input overlay is included in the real native build but has not been runtime-tested on Thor.
+- Direct native touch interaction with ES-DE game lists, menus and settings is not implemented.
+- FFmpeg, FreeImage and pugixml candidates have unresolved exact-upstream Android pin questions; Poppler and other dependency redistribution obligations still require license review.
+- The artifact is a CI debug APK, not a signed release build.
+
+The next engineering step is to install this debug APK on AYN Thor, validate startup/resources/storage and both display layouts, then address any runtime defects before integrating Companion.
