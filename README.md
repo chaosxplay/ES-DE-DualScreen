@@ -86,3 +86,5 @@ The primary validation device is the AYN Thor dual-screen Android handheld. The 
 Latest native dependency audit: [Expanded Android arm64 candidate ABI/dependency audit](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591202632) — 21 shared libraries and 9 static archives inspected; all AArch64 and no unresolved shared-library dependencies. This remains a dependency audit, not a full ES-DE build.
 
 Dual-display Android host probe: [GitHub Actions run #1](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591631518). The project-owned host Activities and manifest compile with the pinned SDL 2.30.7 template. The probe uses a test SDL native entry point and is not an ES-DE APK.
+
+The tracked Android host Gradle project also compiles in Java-only CI probe mode: [Android host Gradle project probe](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47592151334). This validates the host Gradle configuration and Activity sources, but skips the ES-DE native CMake target.
