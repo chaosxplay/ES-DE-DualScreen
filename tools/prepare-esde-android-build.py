@@ -103,7 +103,7 @@ def android_soname(library: Path) -> str:
         raise SystemExit(f"NDK llvm-readelf not found: {readelf}")
     result = subprocess.run([str(readelf), "-d", str(library)], check=True,
                             capture_output=True, text=True)
-    match = re.search(r"Library soname: \\[([^]]+)\\]", result.stdout)
+    match = re.search(r"Library soname: \[([^]]+)\]", result.stdout)
     if not match:
         raise SystemExit(f"{library.name}: ELF SONAME is missing")
     soname = match.group(1)
