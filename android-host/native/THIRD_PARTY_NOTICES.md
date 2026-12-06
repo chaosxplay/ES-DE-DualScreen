@@ -45,6 +45,6 @@ Files:
 Source: https://github.com/sayenah/ES-DE-Plus
 Pinned commit: `ab78beb80bdcfc56c4ec9f9f052f95216fe6da08`
 
-The overlay is adapted to the ES-DE 3.5.0 Android call surface. The platform-independent geometry/model code is retained; the rendering bridge obtains the current viewport and drawable geometry from the ES-DE renderer. Calls to ES-DE-Plus-only touch cancellation APIs were replaced with a release path using the public ES-DE input/window interfaces. The full overlay integration is still under compile and runtime validation.
+The overlay is adapted to the ES-DE 3.5.0 Android call surface. The platform-independent geometry/model code is retained; the rendering bridge obtains the current viewport and drawable geometry from the ES-DE renderer. Calls to ES-DE-Plus-only touch cancellation APIs were replaced with a release path using the public ES-DE input/window interfaces. The platform bridge, overlay model, and overlay renderer translation units passed Android NDK syntax-only compilation in [workflow run #19](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47595417918). Full CMake linking and on-device runtime validation remain outstanding.
 
 License: MIT. Copyright and permission notice are the same as the ES-DE-Plus license reproduced above.
