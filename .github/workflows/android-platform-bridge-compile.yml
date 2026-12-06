@@ -34,6 +34,14 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/esde-overlay-deps/freetype
 
+      - name: Download gettext and libiconv headers
+        uses: actions/download-artifact@v4
+        with:
+          name: gettext-1.0-libiconv-1.19-android-arm64-candidate
+          run-id: 47547033543
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/esde-overlay-deps/gettext
+
       - name: Download HarfBuzz headers
         uses: actions/download-artifact@v4
         with:
