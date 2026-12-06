@@ -107,7 +107,7 @@ def stage_libraries(source: Path, artifacts: Path) -> None:
     for library in sorted(abi_root.iterdir()):
         if library.suffix == ".so":
             # libmain.so in the audit bundle is the SDL probe, not ES-DE.
-            if library.name == "libmain.so":
+            if library.name in {"libmain.so", "libc++_shared.so"}:
                 continue
             copy_file(library, cmake_libs / library.name)
             copy_file(library, jni_libs / library.name)
@@ -118,7 +118,7 @@ def stage_libraries(source: Path, artifacts: Path) -> None:
             copy_file(library, cmake_libs / library.name)
 
     # The PDF converter needs the C++ wrapper in addition to Poppler itself.
-    for name in ("libpoppler.so", "libpoppler-cpp.so", "libc++_shared.so"):
+    for name in ("libpoppler.so", "libpoppler-cpp.so"):
         copy_file(artifacts / "poppler" / name, cmake_libs / name)
         copy_file(artifacts / "poppler" / name, jni_libs / name)
 
