@@ -129,7 +129,12 @@ final class AndroidPlatformBridge {
     }
 
     boolean checkNeedResourceCopy(String buildIdentifier) {
-        return !buildIdentifier.equals(preferences().getString(KEY_BUILD, ""));
+        File dataRoot = dataDirectory();
+        return !buildIdentifier.equals(preferences().getString(KEY_BUILD, ""))
+                || !new File(dataRoot, "resources").isDirectory()
+                || !new File(dataRoot, "themes").isDirectory()
+                || !new File(activity.getFilesDir(), "fonts").isDirectory()
+                || !new File(activity.getFilesDir(), "locale").isDirectory();
     }
 
     void setupFontFiles() {
@@ -156,6 +161,10 @@ final class AndroidPlatformBridge {
             }
             copyAssetTree("resources", new File(root, "resources"));
             copyAssetTree("themes", new File(root, "themes"));
+            if (!new File(activity.getFilesDir(), "fonts").isDirectory()
+                    || !new File(activity.getFilesDir(), "locale").isDirectory()) {
+                throw new IOException("Bundled fonts or locale assets are missing");
+            }
             preferences().edit().putString(KEY_BUILD, buildIdentifier).apply();
             return false;
         } catch (IOException exception) {
@@ -195,10 +204,7 @@ final class AndroidPlatformBridge {
                 }
             }
         } catch (FileNotFoundException exception) {
-            // Empty asset directories have no openable stream.
-            if (!destination.exists() && !destination.mkdirs()) {
-                throw new IOException("Cannot create empty asset directory: " + destination);
-            }
+            throw new IOException("Missing bundled asset: " + assetPath, exception);
         }
     }
 
@@ -458,6 +464,7 @@ final class AndroidPlatformBridge {
     static boolean saveStorageSelection(Context context, String dataPath, String romPath) {
         File data = new File(dataPath.trim());
         File roms = new File(romPath.trim());
+        if (!data.isAbsolute() || !roms.isAbsolute()) return false;
         try {
             if ((!data.isDirectory() && !data.mkdirs()) || (!roms.isDirectory() && !roms.mkdirs())) {
                 return false;
