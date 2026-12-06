@@ -35,9 +35,17 @@ These are project starting points, not a claim that the components have already 
 
 ## Current status
 
-The ES-DE 3.5.0 source archive has been inspected. The Android-specific source/dependency set required by its Android CMake path is incomplete in that archive. The matching SDL baseline has been identified as SDL 2.30.7. The project now has a Gradle/Activity host scaffold, a dynamic display-role manager, a storage setup screen, a clean-room C++ Android platform bridge, and a restored MIT Android virtual-input overlay implementation. The host project, Java/JNI method surface, platform bridge, and overlay translation units have passed their current CI compile checks.
+The first real arm64-v8a ES-DE Android debug APK has now been built in GitHub Actions. The workflow staged the pinned ES-DE 3.5.0 source, compiled the Android platform bridge and virtual-input overlay into the real CMake target `main`, linked the current native dependency candidates, packaged SDL 2.30.7 and Android resources, and verified the APK package ID and native libraries.
 
-**No integrated ES-DE APK has been produced.** The current host probe still uses a test native entry point, and the C++ bridge has only passed a syntax check. Full native dependency integration, Java/JNI runtime validation, Android input-overlay restoration, Companion integration, and on-device Thor testing remain outstanding.
+<badge color="success">First ES-DE Android APK built</badge>
+
+- [Full Android build run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47601964311)
+- [Debug APK artifact](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47601964311/artifacts/15967497265)
+- Package: `org.es_de.frontend.ds`
+- ABI: `arm64-v8a`; minimum Android API: 29
+- APK SHA-256: `7a7ecfa9b8f32862cf5db607c499d4630ea212c648c190da4d74246438f46d4e`
+
+This is a genuine ES-DE native build, but it is **not yet the finished dual-screen product**: Companion remains a placeholder activity, the direct-touch UI is not implemented, and the APK has not been installed or runtime-tested on AYN Thor. The current dependency set includes documented alternate candidates where the exact upstream Android pins are not yet verified. Licensing and redistribution review remains a release gate.
 
 Work will proceed in verifiable stages:
 
@@ -55,7 +63,7 @@ Probe artifacts: [SDL2 Android Host Probe run #7](https://github.com/chaosxplay/
 
 - Development and source changes are managed in GitHub.
 - Android builds are intended to run on standard GitHub-hosted Actions runners; no local Android Studio/SDK/NDK setup should be required for contributors following the documented workflow.
-- Full APK builds will initially be manually dispatched to avoid unnecessary runs.
+- The full APK workflow supports manual dispatch and is also triggered by changes to the Android host/build staging inputs; dependency artifacts are pinned to successful CI runs.
 - A green workflow must represent a real build of the application. Placeholder workflows that report success without producing a valid APK are not acceptable.
 - Build outputs are CI artifacts; release APKs will be published only after licensing and device testing.
 
@@ -83,7 +91,7 @@ The primary validation device is the AYN Thor dual-screen Android handheld. The 
 - [Native touch investigation](docs/TOUCH-INPUT.md)
 - [Build strategy](docs/BUILD.md)
 
-Latest native dependency audit: [Expanded Android arm64 candidate ABI/dependency audit](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591202632) — 21 shared libraries and 9 static archives inspected; all AArch64 and no unresolved shared-library dependencies. This remains a dependency audit, not a full ES-DE build.
+Latest real application build: [ES-DE DualScreen Android build run #3](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47601964311), with [debug APK artifact](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47601964311/artifacts/15967497265). The native `main` target, PDF converter, SDL2 host and APK package all built successfully for arm64-v8a. No Thor runtime test has been performed yet.\n\nLatest native dependency audit: [Expanded Android arm64 candidate ABI/dependency audit](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591202632) — 21 shared libraries and 9 static archives inspected; all AArch64 and no unresolved shared-library dependencies. This remains a dependency audit, not a full ES-DE build.
 
 Dual-display Android host probe: [GitHub Actions run #1](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591631518). The project-owned host Activities and manifest compile with the pinned SDL 2.30.7 template. The probe uses a test SDL native entry point and is not an ES-DE APK.
 
