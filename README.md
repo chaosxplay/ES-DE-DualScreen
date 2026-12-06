@@ -88,3 +88,5 @@ Latest native dependency audit: [Expanded Android arm64 candidate ABI/dependency
 Dual-display Android host probe: [GitHub Actions run #1](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47591631518). The project-owned host Activities and manifest compile with the pinned SDL 2.30.7 template. The probe uses a test SDL native entry point and is not an ES-DE APK.
 
 The tracked Android host Gradle project also compiles in Java-only CI probe mode: [Android host Gradle project probe](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47592151334). This validates the host Gradle configuration and Activity sources, but skips the ES-DE native CMake target.
+
+Android platform bridge: [NDK syntax check run #4](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47593003288) passed against the ES-DE 3.5.0 source headers. The JNI Java methods and full native link/runtime validation remain outstanding.
