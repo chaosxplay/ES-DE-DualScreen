@@ -136,7 +136,7 @@ The host Java/manifest integration has been compiled successfully in GitHub Acti
 The tracked `android-host/` Gradle project itself has also passed a Java-only CI compile using Gradle 8.9, AGP 8.7.3, JDK 17 and the pinned SDL 2.30.7 Java support classes:
 
 - Workflow: [Android host Gradle probe run #1](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47592151334)
-- Artifact: [esde-host-gradle-project-probe](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47592151334/artifacts/15963217421)
+- Artifact: [esde-host-gradle-project-probe](https://github.com/chaosxplay/ES-DE-DualScreen/actions/runs/47592151334/artifacts/15963212055)
 - Verified package: `org.es_de.frontend.ds`
 
 The host scaffold now also has a basic display-setup screen so a user can select which detected physical display is upper/lower and choose the normal or inverse layout. The first-run mapping is a convenience fallback (Android default display plus the first secondary display), not a permanent numeric-ID assumption.
