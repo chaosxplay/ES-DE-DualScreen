@@ -1,0 +1,46 @@
+name: Compile Android Platform Bridge
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-platform-bridge-compile.yml"
+      - "tools/compile-android-platform-bridge.sh"
+      - "android-host/native/PlatformUtilAndroid.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-platform-bridge-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: NDK syntax check for PlatformUtilAndroid.cpp
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install Android SDK and NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "ndk;27.2.12479018"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Compile Android platform bridge
+        run: bash tools/compile-android-platform-bridge.sh
+
+      - name: Upload compile manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: android-platform-bridge-compile-check
+          path: platform-bridge-compile-output/*
+          if-no-files-found: error
+          retention-days: 14
